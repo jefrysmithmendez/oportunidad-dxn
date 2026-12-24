@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#120F0A">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Oportunidad DXN">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>Oportunidad DXN</title>
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="horiz.css">
+<style id="movil">
+  /* Celular: aviso para girar en vertical y ayuda táctil */
+  #girar { display: none; }
+  @media (hover: none) and (pointer: coarse) {
+    #hint .k { display: none; } #hint .t { display: inline; }
+  }
+  #hint .t { display: none; }
+  @media (hover: none) and (pointer: coarse) and (orientation: portrait) {
+    #girar { position: fixed; inset: 0; z-index: 9999; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px;
+      background: #0B0A12; color: #F4F2EE; font-family: system-ui, sans-serif; text-align: center; padding: 32px; }
+    #girar svg { width: 72px; height: 72px; animation: girar 2.4s ease-in-out infinite; }
+    #girar b { font-size: 22px; } #girar span { font-size: 15px; color: #A9A6B8; max-width: 280px; line-height: 1.45; }
+    #girar button { margin-top: 6px; font: 600 15px system-ui, sans-serif; color: #F4F2EE; background: none; border: 1.5px solid #5B5876; border-radius: 22px; min-height: 44px; padding: 0 20px; }
+  }
+  @keyframes girar { 0%, 30% { transform: rotate(0); } 55%, 85% { transform: rotate(-90deg); } 100% { transform: rotate(0); } }
+  @media (prefers-reduced-motion: reduce) { #girar svg { animation: none; } }
+  body.ver-vertical #girar { display: none !important; }
+</style>
+</head>
+<body>
+<div class="viewport" id="viewport">
+<div class="stage is-cover" id="stage">
+  <div class="atmos" aria-hidden="true" data-n="global.fondo"><div class="band" data-n="global.fondo.franja"></div><div class="glow g1" data-n="global.fondo.brillo-1"></div><div class="glow g2" data-n="global.fondo.brillo-2"></div><div class="grain" data-n="global.fondo.textura"></div></div>
+
+  <header class="topbar" data-n="global.barra-superior">
+    <button class="home" id="homeBtn" type="button" aria-label="Ir a la portada" data-n="global.barra-superior.inicio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" data-n="global.barra-superior.inicio.icono"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg></button>
+    <nav class="tabs" id="tabs" aria-label="Secciones" data-n="global.barra-superior.pestanas"></nav>
+    <div class="spacer"></div>
+    <div class="brandtag" data-n="global.barra-superior.marca">JEFRY · DXN PERÚ</div>
+    <div class="winctl" id="winctl" data-n="global.barra-superior.controles">
+      <button type="button" id="wPrev" aria-label="Anterior" data-n="global.barra-superior.controles.anterior"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-n="global.barra-superior.controles.anterior.icono"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <button type="button" id="wNext" aria-label="Siguiente" data-n="global.barra-superior.controles.siguiente"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-n="global.barra-superior.controles.siguiente.icono"><path d="M9 5l7 7-7 7"/></svg></button>
+      <button type="button" id="wClose" aria-label="Volver al inicio de la sección" data-n="global.barra-superior.controles.cerrar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" data-n="global.barra-superior.controles.cerrar.icono"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+  </header>
+
+  <main id="slides">
+
+  <!-- 1 · PORTADA -->
+  <section class="slide free" data-id="portada" data-sec="inicio" data-title="Portada" data-n="portada">
+    <div class="ab logo-glow" style="left:609px;top:13px;width:700px;height:600px" data-n="portada.resplandor" aria-hidden="true"></div>
+    <div class="ab logo-tile" style="left:797px;top:161px;width:322px;height:303px" data-n="portada.logo"><img src="img/logo-dxn-claro.png" alt="Logotipo DXN" data-n="portada.logo.imagen"></div>
+    <h1 class="ab cover-h" style="left:160px;top:540px;width:1600px" data-n="portada.gancho">
+      <span class="w" style="--i:0">Tu</span> <span class="w" style="--i:1">próximo</span> <span class="w" style="--i:2">paso</span><br>
+      <span class="w" style="--i:3">puede</span> <span class="w" style="--i:4">ser</span> <span class="w k" style="--i:5" data-n="portada.gancho.destacado-1">tu</span> <span class="w k" style="--i:6" data-n="portada.gancho.destacado-2">propio</span> <span class="w k" style="--i:7" data-n="portada.gancho.destacado-3">negocio</span>
+    </h1>
+    <p class="ab cover-by" data-a style="--i:12" data-n="portada.firma"><span data-n="portada.firma.texto-1">Presenta Jefry</span><span data-n="portada.firma.texto-2">Distribuidor independiente DXN</span><span data-n="portada.firma.texto-3">Perú</span></p>
+    <aside class="notes">Abre con calma. Pregunta: ¿cuántos cafés tomas al día? Lo que hoy consumes ya es un gasto; la idea de esta charla es que veas cómo ese mismo consumo puede convertirse en un ingreso. Presiona → para empezar.</aside>
+  </section>
+
+  <!-- 2 · ¿TE SUENA FAMILIAR? -->
+  <section class="slide free" data-id="dolores" data-sec="inicio" data-title="¿Te suena familiar?" data-n="dolores">
+    <p class="ab eyebrow" data-a style="left:128px;top:150px;--i:0" data-n="dolores.etiqueta">Antes de empezar</p>
+    <h2 class="ab ttl" data-a style="left:128px;top:186px;width:1400px;--i:1" data-n="dolores.titulo">¿Te suena familiar?</h2>
+    <p class="ab lead" data-a style="left:128px;top:282px;width:1300px;--i:2" data-n="dolores.subtitulo">Si te identificas con al menos una, esta presentación es para ti.</p>
+    <div class="ab pain glass" data-a style="left:128px;top:380px;--i:3" data-n="dolores.dolor-1"><span class="n" data-n="dolores.dolor-1.numero">01</span>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" data-n="dolores.dolor-1.icono"><path d="M3 7a2 2 0 0 1 2-2h12v4"/><path d="M3 7v11a2 2 0 0 0 2 2h15V9H5a2 2 0 0 1-2-2z"/><circle cx="16" cy="14.5" r="1.3"/></svg>
+      <p data-n="dolores.dolor-1.texto">Trabajas todo el mes y el sueldo no alcanza</p></div>
+    <div class="ab pain glass" data-a style="left:548px;top:380px;--i:4" data-n="dolores.dolor-2"><span class="n" data-n="dolores.dolor-2.numero">02</span>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" data-n="dolores.dolor-2.icono"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>
+      <p data-n="dolores.dolor-2.texto">No tienes tiempo ni para la familia</p></div>
+    <div class="ab pain glass" data-a style="left:968px;top:380px;--i:5" data-n="dolores.dolor-3"><span class="n" data-n="dolores.dolor-3.numero">03</span>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" data-n="dolores.dolor-3.icono"><ellipse cx="9" cy="7" rx="6" ry="2.5"/><path d="M3 7v4c0 1.4 2.7 2.5 6 2.5s6-1.1 6-2.5V7"/><path d="M9 13.5v4c0 1.4 2.7 2.5 6 2.5s6-1.1 6-2.5v-4c0-1.4-2.7-2.5-6-2.5"/></svg>
+      <p data-n="dolores.dolor-3.texto">Quieres emprender, pero no tienes un gran capital</p></div>
+    <div class="ab pain glass" data-a style="left:1388px;top:380px;--i:6" data-n="dolores.dolor-4"><span class="n" data-n="dolores.dolor-4.numero">04</span>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" data-n="dolores.dolor-4.icono"><circle cx="12" cy="12" r="9"/><path d="M14.5 9.2c-.5-.8-1.4-1.2-2.5-1.2-1.5 0-2.6.8-2.6 2s1.1 1.7 2.6 2 2.6.9 2.6 2-1.1 2-2.6 2c-1.1 0-2-.4-2.5-1.2M12 6.5V8M12 16v1.5"/></svg>
+      <p data-n="dolores.dolor-4.texto">Vives preocupado por la falta de dinero</p></div>
+    <aside class="notes">Pregunta cuál de las cuatro le pasa más. No discutas, solo escucha: esa respuesta es la que vas a retomar al final, en "Tu siguiente paso".</aside>
+  </section>
+
+  <!-- 3 · QUIÉN ES DXN -->
+  <section class="slide free" data-id="quien" data-sec="empresa" data-title="Quién es DXN" data-n="quien">
+    <p class="ab eyebrow" data-a style="left:128px;top:150px;--i:0" data-n="quien.etiqueta">Quién es DXN</p>
+    <h2 class="ab ttl" data-a style="left:128px;top:186px;width:1500px;--i:1" data-n="quien.titulo">Del cultivo <em>a tu mesa</em></h2>
+    <p class="ab lead" data-a style="left:128px;top:282px;width:1500px;font-size:26px;--i:2" data-n="quien.subtitulo">DXN controla toda la cadena. Toca cada etapa o avanza con →.</p>
+    <div class="ab chain" id="chain" data-a style="left:128px;top:370px;width:1664px;--i:3" data-n="quien.cadena">
+      <div class="rail" data-n="quien.cadena.linea"><i id="chainFill" data-n="quien.cadena.linea.relleno"></i></div>
+      <div class="stops">
+        <button class="station" type="button" data-k="0" data-n="quien.cadena.etapa-1"><span class="c" data-n="quien.cadena.etapa-1.circulo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" data-n="quien.cadena.etapa-1.circulo.icono"><path d="M12 21v-9"/><path d="M12 12c0-4 3-7 8-7 0 5-3 7-8 7z"/><path d="M12 14c0-3-2.5-5.5-7-5.5 0 4 2.5 5.5 7 5.5z"/></svg></span><span class="t" data-n="quien.cadena.etapa-1.nombre">Cultivo</span></button>
+        <button class="station" type="button" data-k="1" data-n="quien.cadena.etapa-2"><span class="c" data-n="quien.cadena.etapa-2.circulo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" data-n="quien.cadena.etapa-2.circulo.icono"><path d="M3 12a9 6 0 0 1 18 0z"/><path d="M10 12v6a2 2 0 0 0 4 0v-6"/></svg></span><span class="t" data-n="quien.cadena.etapa-2.nombre">Cosecha</span></button>
+        <button class="station" type="button" data-k="2" data-n="quien.cadena.etapa-3"><span class="c" data-n="quien.cadena.etapa-3.circulo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" data-n="quien.cadena.etapa-3.circulo.icono"><path d="M3 21V10l6 4V10l6 4V6h6v15z"/><path d="M7 17h2M12 17h2M17 17h1"/></svg></span><span class="t" data-n="quien.cadena.etapa-3.nombre">Producción</span></button>
+        <button class="station" type="button" data-k="3" data-n="quien.cadena.etapa-4"><span class="c" data-n="quien.cadena.etapa-4.circulo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" data-n="quien.cadena.etapa-4.circulo.icono"><path d="M4 20h16"/><rect x="5" y="12" width="3" height="6"/><rect x="10.5" y="8" width="3" height="10"/><rect x="16" y="4" width="3" height="14"/></svg></span><span class="t" data-n="quien.cadena.etapa-4.nombre">Respaldo</span></button>
+        <button class="station" type="button" data-k="4" data-n="quien.cadena.etapa-5"><span class="c" data-n="quien.cadena.etapa-5.circulo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" data-n="quien.cadena.etapa-5.circulo.icono"><path d="M4 8h13v5a6 6 0 0 1-6 6h-1a6 6 0 0 1-6-6z"/><path d="M17 10h1.5a2.5 2.5 0 0 1 0 5H17"/><path d="M8 3v2M12 3v2"/></svg></span><span class="t" data-n="quien.cadena.etapa-5.nombre">Tu mesa</span></button>
+      </div>
+    </div>
+    <div class="ab glass qpanel" id="qPanel" data-a style="left:128px;top:610px;width:1664px;height:280px;--i:4" data-n="quien.panel-datos"></div>
+    <p class="src" data-n="quien.fuente">Fuentes: DXN Holdings Bhd., informe anual y Bursa Malaysia (código 5318); Agencia Andina y Cámara de Comercio de Lima (planta de Chilca).</p>
+    <aside class="notes">Cuenta la cadena como una historia: DXN no compra el Ganoderma a terceros, lo cultiva, lo cosecha y lo procesa en sus propias plantas. Remata con la planta de Chilca: está aquí, en Perú.</aside>
+  </section>
+
+  <!-- 4 · RESPALDO GLOBAL -->
+  <section class="slide free" data-id="globo" data-sec="empresa" data-title="Respaldo global" data-n="globo">
+    <div class="ab" style="left:128px;top:150px;width:780px;height:300px">
+      <p class="eyebrow" data-a style="--i:0" data-n="globo.etiqueta">Respaldo global</p>
+      <div class="gbig" data-a style="--i:1;margin-top:34px" data-n="globo.cifra-paises"><div class="num" data-n="globo.cifra-paises.numero"><b>+</b><span data-dyn data-count="180" data-n="globo.cifra-paises.numero.texto">180</span></div><span data-n="globo.cifra-paises.texto">países</span></div>
+    </div>
+    <div class="ab gstats" style="left:128px;top:480px;width:780px" data-n="globo.datos">
+      <div class="gstat" data-a style="--i:2" data-n="globo.datos.dato-1"><span class="num" data-n="globo.datos.dato-1.numero">3.6 M</span><p data-n="globo.datos.dato-1.texto"><b>miembros activos</b> en el mundo</p></div>
+      <div class="gstat" data-a style="--i:3" data-n="globo.datos.dato-2"><span class="num" data-n="globo.datos.dato-2.numero">61.2 %</span><p data-n="globo.datos.dato-2.texto">de sus ingresos viene de <b>Latinoamérica</b></p></div>
+      <div class="gstat" data-a style="--i:4" data-n="globo.datos.dato-3"><span class="num" data-n="globo.datos.dato-3.numero">2010</span><p data-n="globo.datos.dato-3.texto">año en que <b>llega al Perú</b>; hoy tiene planta propia en Chilca</p></div>
+    </div>
+    <div class="ab globe" id="globeBox" data-nodrag style="left:1000px;top:160px;width:792px;height:760px" role="img" aria-label="Globo terráqueo con Perú resaltado; se puede arrastrar" data-n="globo.globo">
+      <canvas width="1520" height="1520" data-n="globo.globo.lienzo"></canvas>
+      <span class="tap" data-n="globo.globo.indicacion">Arrastra el globo</span>
+    </div>
+    <p class="src" data-n="globo.fuente">Fuentes: DXN Holdings Bhd., informe anual FY2025 y resultados FY2026 (Bursa Malaysia).</p>
+    <aside class="notes">Deja que la persona gire el globo. Dato fuerte: más de la mitad de lo que vende DXN en el mundo se vende en Latinoamérica. No es una empresa lejana: aquí está su mercado principal.</aside>
+  </section>
+
+  <!-- 5 · PERÚ: CENTROS DE SERVICIO -->
+  <section class="slide free" data-id="peru" data-sec="empresa" data-title="Centros de servicio en Perú" data-n="peru">
+    <div class="ab" style="left:128px;top:150px;width:960px;height:122px">
+      <p class="eyebrow" data-a style="--i:0" data-n="peru.etiqueta">Perú</p>
+      <h2 class="ttl" data-a style="--i:1;margin-top:10px;font-size:68px" data-n="peru.titulo">DXN, <em>cerca de ti</em></h2>
+    </div>
+    <div class="ab peru-map" id="peruMap" style="left:320px;top:288px;width:608px;height:656px" aria-label="Mapa del Perú con los centros de servicio DXN" data-n="peru.mapa"></div>
+    <div class="ab glass pdata" style="left:1056px;top:336px;width:600px" data-n="peru.panel-centros">
+      <div data-a style="--i:3"><span class="num" id="pinCount" data-dyn data-n="peru.panel-centros.numero">0</span></div>
+      <h3 data-a style="--i:4" data-n="peru.panel-centros.titulo">centros de servicio en el país <span class="verify" data-n="peru.panel-centros.titulo.marca-confirmar">confirmar</span></h3>
+      <ul data-a style="--i:5" data-n="peru.panel-centros.lista">
+        <li data-n="peru.panel-centros.lista.punto-1">Ahí compras tus productos y recoges tus pedidos.</li>
+        <li data-n="peru.panel-centros.lista.punto-2">Te atienden como distribuidor y resuelven tus dudas.</li>
+        <li data-n="peru.panel-centros.lista.punto-3">Tus clientes tienen dónde comprar en su ciudad.</li>
+      </ul>
+    </div>
+    <aside class="notes">85 es la cifra que manejas; en el mapa hay 80 ubicados por ciudad según la lista pública de centros autorizados. Confirma la lista vigente con DXN Perú antes de presentar. Mensaje: no estás solo, hay un centro cerca de casi cualquier ciudad.</aside>
+  </section>
+
+  <!-- 6 · ESCALERA -->
+  <section class="slide free" data-id="escalera" data-sec="productos" data-title="Lo que consumes hoy" data-n="escalera">
+    <h2 class="ab ttl" data-a style="left:128px;top:150px;width:1583px;font-size:66px;--i:0" data-n="escalera.titulo">Comemos distinto que antes. <em style="color:#F43F5E">Y el cuerpo lo va notando</em></h2>
+    <p class="ab lead" data-a style="left:128px;top:300px;width:1200px;color:var(--gold);font-weight:600;--i:1" data-n="escalera.subtitulo">¿Qué estás haciendo hoy para cuidar tu cuerpo?</p>
+    <div class="ab esc-side" data-a style="left:150px;top:400px;width:110px;height:420px;--i:2" data-n="escalera.barra-lateral">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" data-n="escalera.barra-lateral.icono"><path d="M12 19V5M6 11l6-6 6 6"/></svg>
+      <i data-n="escalera.barra-lateral.linea"></i>
+      <span data-n="escalera.barra-lateral.texto">Con los años</span>
+    </div>
+    <svg class="ab esc-stair" style="left:0;top:0;width:1920px;height:1080px" viewBox="0 0 1920 1080" aria-hidden="true" data-n="escalera.linea-escalera"><g id="stair"><path d="M304 548 H608"/><path d="M608 548 V500 H944"/><path d="M944 500 V452 H1264"/><path d="M1264 452 V404 H1584"/></g></svg>
+    <div class="ab esc-bar" data-k="0" style="left:304px;top:560px;width:304px;height:256px;--c:#A5ADB8" data-n="escalera.escalon-1"><div class="ghost" data-n="escalera.escalon-1.contorno"></div><div class="fill" data-n="escalera.escalon-1.relleno"></div>
+      <div class="in" data-n="escalera.escalon-1.contenido"><small data-n="escalera.escalon-1.contenido.nota">Escalón 1</small><b data-n="escalera.escalon-1.contenido.texto">Cansancio, hinchazón, defensas bajas</b></div></div>
+    <div class="ab esc-bar" data-k="1" style="left:624px;top:512px;width:320px;height:304px;--c:#E3B341" data-n="escalera.escalon-2"><div class="ghost" data-n="escalera.escalon-2.contorno"></div><div class="fill" data-n="escalera.escalon-2.relleno"></div>
+      <div class="in" data-n="escalera.escalon-2.contenido"><small data-n="escalera.escalon-2.contenido.nota">Escalón 2</small><b data-n="escalera.escalon-2.contenido.texto">Glucosa, colesterol y presión altos</b><i data-n="escalera.escalon-2.contenido.frase">No duelen: solo salen en un análisis</i></div></div>
+    <div class="ab esc-bar" data-k="2" style="left:960px;top:464px;width:304px;height:352px;--c:#E07B39" data-n="escalera.escalon-3"><div class="ghost" data-n="escalera.escalon-3.contorno"></div><div class="fill" data-n="escalera.escalon-3.relleno"></div>
+      <div class="in" data-n="escalera.escalon-3.contenido"><small data-n="escalera.escalon-3.contenido.nota">Escalón 3</small><b data-n="escalera.escalon-3.contenido.texto">Diabetes, hipertensión, obesidad</b><i data-n="escalera.escalon-3.contenido.frase">Se vuelven crónicas</i></div></div>
+    <div class="ab esc-bar" data-k="3" style="left:1280px;top:416px;width:304px;height:400px;--c:#D9483B" data-n="escalera.escalon-4"><div class="ghost" data-n="escalera.escalon-4.contorno"></div><div class="fill" data-n="escalera.escalon-4.relleno"></div>
+      <div class="in" style="color:#FFF4F0" data-n="escalera.escalon-4.contenido"><small data-n="escalera.escalon-4.contenido.nota">Escalón 4</small><b data-n="escalera.escalon-4.contenido.texto">Infarto, derrame cerebral y algunos tipos de cáncer</b></div></div>
+    <div class="ab esc-base" data-a style="left:304px;top:836px;width:1280px;height:112px;--i:3" data-n="escalera.base">
+      <h4 data-n="escalera.base.etiqueta">La base: tu comida ya no es la de antes</h4>
+      <p data-n="escalera.base.texto-1">Casi todo lo empacado trae algo agregado</p>
+      <p data-n="escalera.base.texto-2">Embutidos que la OMS clasifica como cancerígenos</p>
+      <p data-n="escalera.base.texto-3">Animales criados en masa y con antibióticos</p>
+    </div>
+    <p class="src" style="bottom:56px" data-n="escalera.fuente">Riesgos asociados a una alimentación pobre y al sedentarismo según la OMS (enfermedades no transmisibles); IARC/OMS 2015 sobre carnes procesadas. Información general, no es un diagnóstico.</p>
+    <aside class="notes">Avanza con → escalón por escalón. No asustes: el punto es que los primeros escalones casi no se sienten y que lo que comes todos los días sí lo eliges tú. No digas que un producto evita o cura estas enfermedades.</aside>
+  </section>
+
+  <!-- 7 · GANODERMA -->
+  <section class="slide free" data-id="ganoderma" data-sec="productos" data-title="Ganoderma" data-n="ganoderma">
+    <p class="ab eyebrow" data-a style="left:128px;top:150px;--i:0" data-n="ganoderma.etiqueta">Ganoderma lucidum · Reishi</p>
+    <h2 class="ab ttl" data-a style="left:128px;top:186px;width:1500px;--i:1" data-n="ganoderma.titulo">El rey <em>de las hierbas</em></h2>
+    <button class="ab gano-stage glass" id="ganoStage" type="button" data-a style="left:128px;top:360px;width:560px;height:560px;--i:2" aria-label="Ver cómo crece el Ganoderma" data-n="ganoderma.imagen-ganoderma">
+      <span class="halo" data-n="ganoderma.imagen-ganoderma.halo"></span><span class="floor" data-n="ganoderma.imagen-ganoderma.sombra"></span>
+      <img class="joven" src="img/gano-joven.webp" alt="Ganoderma joven sobre un tronco" data-n="ganoderma.imagen-ganoderma.imagen-joven">
+      <img class="adulto" src="img/gano-adulto.webp" alt="Ganoderma adulto sobre un tronco" data-n="ganoderma.imagen-ganoderma.imagen-adulto">
+      <span class="tap" data-n="ganoderma.imagen-ganoderma.indicacion">Toca para verlo crecer</span>
+    </button>
+    <div class="ab glass gcard" id="gJoven" data-a style="left:740px;top:352px;width:1052px;height:190px;--i:3" data-n="ganoderma.tarjeta-joven">
+      <div class="days" data-n="ganoderma.tarjeta-joven.dias"><span class="num" data-n="ganoderma.tarjeta-joven.dias.numero">18</span><small data-n="ganoderma.tarjeta-joven.dias.nota">días</small></div>
+      <div><h3 data-n="ganoderma.tarjeta-joven.titulo">Ganoderma joven <span data-n="ganoderma.tarjeta-joven.titulo.detalle">GL · MICELIO</span></h3><p data-n="ganoderma.tarjeta-joven.texto">Es la etapa de crecimiento: la raíz del hongo. DXN lo cosecha a los 18 días para aprovechar sus polisacáridos.</p></div>
+    </div>
+    <div class="ab glass gcard" id="gAdulto" data-a style="left:740px;top:560px;width:1052px;height:190px;--i:4" data-n="ganoderma.tarjeta-adulto">
+      <div class="days" data-n="ganoderma.tarjeta-adulto.dias"><span class="num" data-n="ganoderma.tarjeta-adulto.dias.numero">90</span><small data-n="ganoderma.tarjeta-adulto.dias.nota">días</small></div>
+      <div><h3 data-n="ganoderma.tarjeta-adulto.titulo">Ganoderma adulto <span data-n="ganoderma.tarjeta-adulto.titulo.detalle">RG · CUERPO FRUCTÍFERO</span></h3><p data-n="ganoderma.tarjeta-adulto.texto">Es el hongo maduro. Concentra triterpenos, que le dan su sabor amargo. Es la parte más estudiada.</p></div>
+    </div>
+    <div class="ab gstats3" data-a style="left:740px;top:778px;width:1052px;--i:5" data-n="ganoderma.datos">
+      <div data-n="ganoderma.datos.dato-1"><span class="num" data-n="ganoderma.datos.dato-1.numero">+2,000</span><p data-n="ganoderma.datos.dato-1.texto">años de uso tradicional en Asia</p></div>
+      <div data-n="ganoderma.datos.dato-2"><span class="num" data-n="ganoderma.datos.dato-2.numero">Miles</span><p data-n="ganoderma.datos.dato-2.texto">de estudios científicos publicados</p></div>
+      <div data-n="ganoderma.datos.dato-3"><span class="num" data-n="ganoderma.datos.dato-3.numero">100 %</span><p data-n="ganoderma.datos.dato-3.texto">cultivado en granjas propias de DXN</p></div>
+    </div>
+    <p class="src" style="right:900px" data-n="ganoderma.fuente">Alimento y suplemento alimenticio, no medicamento. En niños, embarazo o si tomas medicación, consulta a un profesional.</p>
+    <aside class="notes">Toca la imagen: primero el Ganoderma joven y luego el adulto. Explica la diferencia RG y GL con los días de cultivo. Si preguntan "¿para qué sirve?", responde con lo que contiene y su historia; no prometas efectos en la salud.</aside>
+  </section>
+
+  <!-- 8 · CAFÉS -->
+  <section class="slide free" data-id="cafes" data-sec="productos" data-acc="#F59E0B" data-title="Encuentra tu café" data-n="cafes">
+    <p class="ab eyebrow" data-a style="left:128px;top:150px;--i:0" data-n="cafes.etiqueta">Gama de café DXN</p>
+    <h2 class="ab ttl" data-a style="left:128px;top:186px;width:1500px;--i:1" data-n="cafes.titulo">Encuentra <em>tu café</em></h2>
+    <div class="ab carousel" id="carousel" data-a style="left:128px;top:340px;width:1664px;height:440px;--i:2" data-n="cafes.carrusel">
+      <button class="carr-btn" id="cPrev" type="button" aria-label="Café anterior" style="left:0" data-n="cafes.carrusel.flecha-anterior"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-n="cafes.carrusel.flecha-anterior.icono"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <button class="carr-btn" id="cNext" type="button" aria-label="Café siguiente" style="right:0" data-n="cafes.carrusel.flecha-siguiente"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-n="cafes.carrusel.flecha-siguiente.icono"><path d="M9 5l7 7-7 7"/></svg></button>
+    </div>
+    <div class="ab cdesc" id="cDesc" style="left:400px;top:808px;width:1120px;height:110px" aria-live="polite" data-n="cafes.descripcion"></div>
+    <div class="ab cdots" id="cDots" style="left:400px;top:952px;width:1120px" data-n="cafes.puntos"></div>
+    <aside class="notes">Pregunta: ¿cómo tomas tu café? Según la respuesta, gira el carrusel hasta su café. Habla de sabor y momento del día; los ingredientes están en la etiqueta.</aside>
+  </section>
+
+  <!-- 9 · OTRAS LÍNEAS -->
+  <section class="slide free" data-id="lineas" data-sec="productos" data-title="Otras líneas" data-n="lineas">
+    <p class="ab eyebrow" data-a style="left:128px;top:150px;--i:0" data-n="lineas.etiqueta">No solo café</p>
+    <h2 class="ab ttl" data-a style="left:128px;top:186px;width:1500px;--i:1" data-n="lineas.titulo">Y lo demás <em>de tu día</em></h2>
+    <p class="ab tap" data-a style="left:128px;top:290px;--i:2" data-n="lineas.indicacion">Toca cada tarjeta para ver de qué está hecha</p>
+    <div class="ab flip" id="flipA" role="button" tabindex="0" data-a style="left:560px;top:368px;width:404px;height:520px;--i:3" aria-pressed="false" aria-label="Nutrición: ver de qué está hecho" data-n="lineas.tarjeta-nutricion">
+      <span class="inner" data-n="lineas.tarjeta-nutricion.giro">
+        <span class="face front" data-n="lineas.tarjeta-nutricion.giro.frente"><img src="img/comp-nutricion.jpg" alt="Spica Tea, Morinzyme, Spirulina Cereal y Cordyceps Cereal" data-n="lineas.tarjeta-nutricion.giro.frente.imagen"><span class="lab" data-n="lineas.tarjeta-nutricion.giro.frente.rotulo"><b>Nutrición</b><span data-n="lineas.tarjeta-nutricion.giro.frente.rotulo.texto">Toca</span></span></span>
+        <span class="face back" data-n="lineas.tarjeta-nutricion.giro.reverso"><h4 data-n="lineas.tarjeta-nutricion.giro.reverso.etiqueta">De qué está hecho</h4><h3 data-n="lineas.tarjeta-nutricion.giro.reverso.titulo">Nutrición</h3>
+          <ul data-n="lineas.tarjeta-nutricion.giro.reverso.lista"><li data-n="lineas.tarjeta-nutricion.giro.reverso.lista.punto-1"><b>Spirulina Cereal:</b> cereal de trigo con espirulina</li><li data-n="lineas.tarjeta-nutricion.giro.reverso.lista.punto-2"><b>Cordyceps Cereal:</b> avena y trigo con Cordyceps</li><li data-n="lineas.tarjeta-nutricion.giro.reverso.lista.punto-3"><b>Morinzyme:</b> bebida fermentada de noni (morinda)</li><li data-n="lineas.tarjeta-nutricion.giro.reverso.lista.punto-4"><b>Spica Tea:</b> infusión de hierbas</li></ul></span>
+      </span>
+    </div>
+    <div class="ab flip" id="flipB" role="button" tabindex="0" data-a style="left:1024px;top:368px;width:404px;height:520px;--i:4" aria-pressed="false" aria-label="Cuidado personal: ver de qué está hecho" data-n="lineas.tarjeta-cuidado">
+      <span class="inner" data-n="lineas.tarjeta-cuidado.giro">
+        <span class="face front" data-n="lineas.tarjeta-cuidado.giro.frente"><img src="img/comp-cuidado.jpg" alt="Línea Aloe V y línea Ganozhi" data-n="lineas.tarjeta-cuidado.giro.frente.imagen"><span class="lab" data-n="lineas.tarjeta-cuidado.giro.frente.rotulo"><b>Cuidado personal</b><span data-n="lineas.tarjeta-cuidado.giro.frente.rotulo.texto">Toca</span></span></span>
+        <span class="face back" data-n="lineas.tarjeta-cuidado.giro.reverso"><h4 data-n="lineas.tarjeta-cuidado.giro.reverso.etiqueta">De qué está hecho</h4><h3 data-n="lineas.tarjeta-cuidado.giro.reverso.titulo">Cuidado personal</h3>
+          <ul data-n="lineas.tarjeta-cuidado.giro.reverso.lista"><li data-n="lineas.tarjeta-cuidado.giro.reverso.lista.punto-1"><b>Aloe V:</b> gel limpiador, loción y tónico a base de aloe vera</li><li data-n="lineas.tarjeta-cuidado.giro.reverso.lista.punto-2"><b>Ganozhi:</b> jabón, shampoo y pasta dental con extracto de Ganoderma</li><li data-n="lineas.tarjeta-cuidado.giro.reverso.lista.punto-3">Productos de uso diario: se recompran cada mes</li></ul></span>
+      </span>
+    </div>
+    <p class="src" data-n="lineas.fuente">Los productos de nutrición muestran sus octógonos de advertencia según la Ley 30021.</p>
+    <aside class="notes">Remata la idea de consumo: son productos que una familia usa todos los días y que se recompran. Eso es lo que hace posible el negocio que viene después.</aside>
+  </section>
+
+  <!-- 10 · CÓMO SE GANA (HUB) -->
+  <section class="slide hub" data-id="ganar" data-sec="negocio" data-title="Formas de ganar dinero" data-n="ganar">
+    <p class="eyebrow" data-a style="--i:0" data-n="ganar.etiqueta">Sección 4 · Negocio</p>
+    <h2 class="h-split" data-a style="--i:1;margin-top:30px" data-n="ganar.titulo"><span class="l" data-n="ganar.titulo.texto-1">Formas de</span><span class="b" data-n="ganar.titulo.texto-2">ganar dinero</span></h2>
+    <p class="lead" data-a style="--i:2;margin-top:30px" data-n="ganar.subtitulo">Tres maneras de ganar, más los bonos. Toca una para verla.</p>
+    <div class="thumbs" id="hubThumbs" data-n="ganar.miniaturas"></div>
+    <aside class="notes">Presenta el mapa completo antes de entrar en detalle: venta directa, en equipo, IOC y bonos. Pregunta cuál le interesa más y entra por esa.</aside>
+  </section>
+
+  <!-- 11-14 · REFERENCIAS DE NEGOCIO -->
+  <section class="slide ref" data-id="venta" data-sec="negocio" data-title="Venta directa" data-n="venta"><span class="refload" data-n="venta.cargando">Cargando…</span><iframe class="refframe" title="Venta directa" loading="eager" data-n="venta.lamina-embebida"></iframe>
+    <aside class="notes">Usa el botón de 1 o 2 cajas al día. Recalca que es ganancia bruta, sin envío ni bonos.</aside></section>
+  <section class="slide ref" data-id="equipo" data-sec="negocio" data-title="En equipo" data-n="equipo"><span class="refload" data-n="equipo.cargando">Cargando…</span><iframe class="refframe" title="En equipo" data-n="equipo.lamina-embebida"></iframe>
+    <aside class="notes">Los montos de rango son referenciales y dependen del volumen de la red. Dilo siempre en voz alta: no son ingresos garantizados.</aside></section>
+  <section class="slide ref" data-id="ioc" data-sec="negocio" data-title="IOC" data-n="ioc"><span class="refload" data-n="ioc.cargando">Cargando…</span><iframe class="refframe" title="IOC" data-n="ioc.lamina-embebida"></iframe>
+    <aside class="notes">Mensaje clave: no ganas por invertir, ganas cuando tu equipo comparte y activa. El potencial es un escenario ilustrativo.</aside></section>
+  <section class="slide ref" data-id="bonos" data-sec="negocio" data-title="Bonos" data-n="bonos"><span class="refload" data-n="bonos.cargando">Cargando…</span><iframe class="refframe" title="Bonos" data-n="bonos.lamina-embebida"></iframe>
+    <aside class="notes">Cada bono se desbloquea por rango. Confirma montos vigentes con el plan de compensación oficial.</aside></section>
+
+  <!-- 15 · TU PLUS -->
+  <section class="slide free" data-id="plus" data-sec="contigo" data-title="Tu plus" data-n="plus">
+    <p class="ab eyebrow" data-a style="left:128px;top:150px;--i:0" data-n="plus.etiqueta">Contigo</p>
+    <h2 class="ab ttl" data-a style="left:128px;top:186px;width:1600px;font-size:68px;--i:1" data-n="plus.titulo">Lo que te sumo al unirte <em>a la comunidad</em></h2>
+    <p class="ab tap" data-a style="left:128px;top:318px;--i:2" data-n="plus.indicacion">Con cualquier paquete tienes los seis. Toca cada uno.</p>
+    <div id="plusCards" data-n="plus.tarjetas"></div>
+    <p class="src" data-n="plus.fuente">Los extras los brinda Jefry de forma personal; no forman parte de la oferta oficial de DXN.</p>
+    <aside class="notes">Los seis extras vienen con cualquier paquete. Toca cada tarjeta mientras lo explicas y pregunta cuál le sirve más a su situación.</aside>
+  </section>
+
+  <!-- 16 · CASOS DE ÉXITO -->
+  <section class="slide ref" data-id="casos" data-sec="contigo" data-title="Casos de éxito" data-n="casos"><span class="refload" data-n="casos.cargando">Cargando…</span><iframe class="refframe" title="Casos de éxito" data-n="casos.lamina-embebida"></iframe>
+    <aside class="notes">Los casos 2 y 3 siguen con datos de ejemplo. Reemplázalos por casos reales, con consentimiento escrito, antes de presentar.</aside></section>
+
+  <!-- 17 · FORMA PARTE DE LA COMUNIDAD DXN (lámina animada en referencias/paquetes.html) -->
+  <section class="slide ref" data-id="paquetes" data-sec="empezar" data-title="Forma parte de la comunidad DXN" data-n="paquetes"><span class="refload" data-n="paquetes.cargando">Cargando…</span><iframe class="refframe" title="Forma parte de la comunidad DXN" data-n="paquetes.lamina-embebida"></iframe>
+    <aside class="notes">Empieza por el Empresarial (es la referencia de mayor inversión), detente en el Kit de inicio, el recomendado, y termina con el Online Pass gratis. Remarca que solo el Kit de inicio o un IOC activan el cobro de bonos. En el kit, toca el café que la persona prefiera. Al final, haz clic en la opción que elija y pregunta: ¿con cuál empiezas?</aside></section>
+
+  <!-- 18 · TU ARRANQUE (lámina animada en referencias/arranque.html) -->
+  <section class="slide ref" data-id="arranque" data-sec="empezar" data-title="Tu arranque" data-n="arranque"><span class="refload" data-n="arranque.cargando">Cargando…</span><iframe class="refframe" title="Tu arranque" data-n="arranque.lamina-embebida"></iframe>
+    <aside class="notes">Retoma el dolor que eligió en la lámina 2. Recalca "tú invitas, yo presento". Cierra con una pregunta concreta: ¿agendamos tu bienvenida mañana o pasado?</aside></section>
+
+
+  </main>
+
+  <div class="progress" data-n="global.barra-avance"><i id="progBar" data-n="global.barra-avance.avance"></i></div>
+  <div class="hint" id="hint" data-n="global.ayuda"><span class="k"><kbd>←</kbd><kbd>→</kbd> navegar · <kbd>N</kbd> notas · <kbd>O</kbd> vista general · <kbd>F</kbd> pantalla completa</span><span class="t">Toca para avanzar · desliza para cambiar de lámina</span></div>
+  <div class="pager" data-n="global.paginador">
+    <button type="button" id="pPrev" aria-label="Lámina anterior" data-n="global.paginador.anterior"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-n="global.paginador.anterior.icono"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <span class="count" id="pCount" data-n="global.paginador.contador">1 / 19</span>
+    <button type="button" id="pNext" aria-label="Lámina siguiente" data-n="global.paginador.siguiente"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-n="global.paginador.siguiente.icono"><path d="M9 5l7 7-7 7"/></svg></button>
+  </div>
+  <div class="notes-panel" id="notesPanel" hidden data-n="global.panel-notas"><h4 data-n="global.panel-notas.etiqueta">Notas del presentador</h4><p id="notesText" data-n="global.panel-notas.texto"></p></div>
+  <div class="overview" id="overview" hidden data-n="global.vista-general"><h3 data-n="global.vista-general.titulo">Vista <b>general</b></h3><div class="grid" id="ovGrid" data-n="global.vista-general.bloque"></div></div>
+</div>
+</div>
+
+<script src="datos/globo.js"></script>
+<script src="datos/peru.js"></script>
+<script src="datos/config.js"></script>
+<script src="app.js"></script>
+<script src="motor-ajustes.js"></script>
+<div id="girar" role="dialog" aria-label="Gira tu celular"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M11 18.5h2"/></svg><b>Gira tu celular</b><span>La presentación está hecha para verse en horizontal, a pantalla completa.</span><button type="button" onclick="document.body.classList.add('ver-vertical')">Ver así de todos modos</button></div>
+<script id="toque-movil">
+  /* En celular: tocar la lámina avanza (en las láminas animadas lo hace la propia lámina) */
+  var tx0 = 0, ty0 = 0;
+  document.addEventListener('pointerdown', function (e) { tx0 = e.clientX; ty0 = e.clientY; }, true);
+  document.addEventListener('click', function (e) {
+    if (!window.matchMedia || !matchMedia('(hover: none) and (pointer: coarse)').matches) return;
+    if (e.target.closest('button, a, input, select, textarea, [role=button], nav, .pager, #girar, .overview, .ov')) return;
+    /* En el globo: arrastrar lo gira, un toque sin mover avanza */
+    if (e.target.closest('[data-nodrag]') && Math.hypot(e.clientX - tx0, e.clientY - ty0) > 12) return;
+    var n = document.getElementById('pNext'); if (n) n.click();
+  });
+</script>
+<script id="app-celular">
+/* App: funciona sin internet y, abierta desde el navegador, pasa a pantalla completa al primer toque */
+if ('serviceWorker' in navigator) { window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); }); }
+(function () {
+  var app = window.matchMedia('(display-mode: fullscreen)').matches || window.matchMedia('(display-mode: standalone)').matches;
+  if (app || !window.matchMedia('(pointer: coarse)').matches) return;
+  document.addEventListener('click', function pf() {
+    var el = document.documentElement, rq = el.requestFullscreen || el.webkitRequestFullscreen;
+    if (rq && !document.fullscreenElement) {
+      try { var p = rq.call(el, { navigationUI: 'hide' }); if (p && p.then) p.then(function () { try { screen.orientation.lock('landscape').catch(function () {}); } catch (e) {} }).catch(function () {}); } catch (e) {}
+    }
+    document.removeEventListener('click', pf, true);
+  }, true);
+})();
+</script>
+</body>
+</html>

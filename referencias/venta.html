@@ -1,0 +1,680 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Venta Directa DXN</title>
+<!--
+  NEGOCIO DXN · LÁMINA 01 · VENTA DIRECTA
+
+  CÓMO USAR
+  - Abre este archivo con Chrome o Edge (doble clic).
+  - Clic, flecha derecha o barra espaciadora: siguiente paso.  Flecha izquierda: paso anterior.
+  - F: pantalla completa.
+  - En la calculadora (último paso), las teclas 1 y 2 cambian cajas por día; también puedes hacer clic en los botones.
+
+  CÓMO EDITAR (con Bloc de notas o VS Code, nunca con Word)
+  - Bloque "CONFIGURACIÓN EDITABLE" al inicio del <script>: colores y precios de los 3 cafés, días del mes y valor de cada moneda.
+    Cambia el valor, guarda y recarga la página.
+  - Textos de abajo de cada paso: arreglos "captions" (texto grande) y "notes" (nota chica).
+    Busca "LÁMINA 01".
+  - Tipografías: variables --display y --body en el <style>. Se cargan de Google Fonts (necesita
+    internet); sin conexión se usa una fuente del sistema y todo sigue funcionando.
+-->
+<link rel="stylesheet" href="../fonts/fonts.css">
+<style>
+  /* Escenario 16:9 único, oscuro y cálido, continuación de "La Red Horizontal". */
+  :root {
+    color-scheme: dark;
+    --bg: #0F0D0C;
+    --stage: #121010;
+    --ink: #ECE4DE;
+    --gold: #E2B458;
+    --display: 'Bricolage Grotesque', 'Arial Narrow', system-ui, sans-serif;
+    --body: 'Figtree', 'Segoe UI', system-ui, sans-serif;
+  }
+  html, body { height: 100%; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    display: grid; place-items: center; overflow: hidden;
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+    padding-block: 12px; box-sizing: border-box;
+  }
+  .frame {
+    width: min(100%, calc((100dvh - 24px) * 16 / 9));
+    max-width: 100%;
+    aspect-ratio: 16 / 9;
+    background: var(--stage);
+    cursor: pointer;
+    outline: none;
+  }
+  .frame:fullscreen { width: 100vw; height: 100vh; aspect-ratio: auto; }
+  .frame:focus-visible { box-shadow: 0 0 0 2px var(--gold); }
+  svg { display: block; width: 100%; height: 100%; user-select: none; -webkit-user-select: none; }
+  .disp { font-family: var(--display); font-weight: 700; }
+  .xb { font-family: var(--display); font-weight: 800; }
+  .bd { font-family: var(--body); font-weight: 500; }
+  .bb { font-family: var(--body); font-weight: 700; }
+  .num { font-variant-numeric: tabular-nums; }
+  .btn { cursor: pointer; }
+  .btn:hover rect { stroke-opacity: 1; }
+</style>
+<style id="deck-embed">
+html,body{background:transparent!important}
+body{padding:0!important;display:block!important}
+.frame{width:100vw!important;height:100vh!important;aspect-ratio:auto!important;background:transparent!important;box-shadow:none!important}
+.frame:focus-visible{box-shadow:none!important}
+svg{overflow:visible!important}
+html,body{overflow:hidden!important}
+</style>
+</head>
+<body>
+
+<div class="frame" id="frame" tabindex="0" title="Clic o flecha derecha: siguiente paso. Flecha izquierda: paso anterior. F: pantalla completa.">
+  <svg id="stage" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid meet" aria-label="Negocio DXN: Venta directa"></svg>
+</div>
+
+<script>window.__refId = 'venta';</script>
+<script>
+(function () {
+  var NS = 'http://www.w3.org/2000/svg';
+  var FLOOR = 770;
+
+  /* =========================================================
+     CONFIGURACIÓN EDITABLE
+     Cambia los valores, guarda el archivo y recarga la página.
+     Colores en formato hexadecimal de 6 dígitos: '#RRGGBB'. El fondo se cambia en la sección "Fondo" de C.
+     ========================================================= */
+
+  // ---- Colores ----
+  var C = {
+    stage:    '#08111A', // fondo del escenario
+    line:     '#1D2E3B', // línea del piso y separadores
+    ink:      '#ECE4DE', // texto principal
+    mute:     '#9AA9B6', // texto secundario
+    dim:      '#647380', // texto apagado / notas
+    gold:     '#E2B458', // acento dorado: arcos, montos, botones
+    red:      '#B8452E', // tazas, cajas de producto, paquetes IOC
+    ruby:     '#C9553B', // color del rango Estrella Rubí
+    coin:     '#E5C06A', // relleno de monedas
+    coinEdge: '#9A782C', // borde de monedas
+    fig:      '#4F5D69', // persona apagada
+    figLit:   '#ECE4DE', // persona iluminada (y color del rango Diamante)
+    cup:      '#2C3A46', // taza apagada y barra "lo que pagas"
+    steam:    '#8C9AA6', // vapor del café y humo de la fábrica
+    panel:    '#0F1C27', // fondo de etiquetas y recuadros
+    dot:      '#1D2B37', // puntos apagados del árbol IOC
+    off:      '#2B3946', // fábrica y bordes de escalón apagados
+    window:   '#15232F', // ventanas de la fábrica apagadas
+    boxTop:   '#D9694E', // franja clara de la caja de producto
+    block:    '#0E1A24', // escalón apagado
+    blockLit: '#142331', // escalón encendido
+    // ---- Fondo ----
+    pageBg:   '#08111A', // franjas fuera del escenario (bordes de la pantalla)
+    glow:     '#1A3A52', // luz cálida que cae desde arriba (pon el mismo color que stage para quitarla)
+    glowMid:  '#0D1D2A', // transición de la luz
+    floorTop: '#0E1C28'  // color del piso (se funde hacia stage)
+  };
+
+  // ---- Lámina 01 · Venta directa ----
+  // cost = precio distribuidor; sale = [precio público mínimo, máximo].
+  // El primer producto es el que aparece en el ejemplo del flujo fábrica > tú > cliente.
+  var PRODUCTS = [
+    { name: 'Café 3 en 1',  cost: 82,  sale: [110, 123] },
+    { name: 'Vita Café',    cost: 104, sale: [140, 156] },
+    { name: 'Black Coffee', cost: 76,  sale: [100, 114] }
+  ];
+  var DAYS = 30;          // días de venta en el mes
+  var COIN_VALUE = 100;   // soles que representa cada moneda en la calculadora
+
+  /* ===================== FIN DE LA CONFIGURACIÓN ===================== */
+
+  var LAMINA_NUM = '11';
+  var wall = 0;
+
+  function fmt(v) { return Math.round(v).toLocaleString('en-US'); }
+
+  /* ---------- utilidades ---------- */
+  function make(tag, attrs, parent) {
+    var n = document.createElementNS(NS, tag);
+    for (var k in attrs) n.setAttribute(k, attrs[k]);
+    if (parent) parent.appendChild(n);
+    return n;
+  }
+  function txt(parent, x, y, str, attrs) {
+    var a = { x: x, y: y };
+    for (var k in attrs) a[k] = attrs[k];
+    var n = make('text', a, parent);
+    n.textContent = str;
+    return n;
+  }
+  function clamp(v) { return v < 0 ? 0 : v > 1 ? 1 : v; }
+  function easeInOut(p) { return p < .5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2; }
+  function easeOut(p) { return 1 - Math.pow(1 - p, 3); }
+  function easeBack(p) { var c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * Math.pow(p - 1, 3) + c1 * Math.pow(p - 1, 2); }
+  function hex(h) { return [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)]; }
+  function mix(a, b, p) {
+    var A = hex(a), B = hex(b);
+    return 'rgb(' + A.map(function (v, i) { return Math.round(v + (B[i] - v) * p); }).join(',') + ')';
+  }
+  function ramp(t, t0, d) { return clamp((t - t0) / d); }
+  function soles(v) { return 'S/ ' + Math.round(v).toLocaleString('en-US'); }
+  function arcD(x1, y1, x2, y2) {
+    var dx = Math.abs(x2 - x1), k = 60 + dx * 0.36;
+    return 'M' + x1 + ' ' + y1 + ' C' + x1 + ' ' + (y1 - k) + ' ' + x2 + ' ' + (y2 - k) + ' ' + x2 + ' ' + y2;
+  }
+  function samplePath(p, n) {
+    var L = p.getTotalLength(), pts = [];
+    for (var i = 0; i <= n; i++) { var q = p.getPointAtLength(L * i / n); pts.push([q.x, q.y]); }
+    return pts;
+  }
+  function along(pts, p) {
+    var f = p * (pts.length - 1), i = Math.min(pts.length - 2, Math.floor(f)), r = f - i;
+    return [pts[i][0] + (pts[i + 1][0] - pts[i][0]) * r, pts[i][1] + (pts[i + 1][1] - pts[i][1]) * r];
+  }
+  function show(el, op) {
+    el.setAttribute('opacity', op.toFixed(3));
+    el.setAttribute('display', op <= 0.001 ? 'none' : 'inline');
+  }
+
+  /* ---------- escenario base (igual a La Red Horizontal) ---------- */
+  var svg = document.getElementById('stage');
+  var defs = make('defs', {}, svg);
+  var rg = make('radialGradient', { id: 'light', cx: '50%', cy: '0%', r: '75%' }, defs);
+  make('stop', { offset: '0%', 'stop-color': C.glow, 'stop-opacity': '0.9' }, rg);
+  make('stop', { offset: '60%', 'stop-color': C.glowMid, 'stop-opacity': '0.4' }, rg);
+  make('stop', { offset: '100%', 'stop-color': C.stage, 'stop-opacity': '0' }, rg);
+  var fg = make('linearGradient', { id: 'floorGrad', x1: '0', y1: '0', x2: '0', y2: '1' }, defs);
+  make('stop', { offset: '0%', 'stop-color': C.floorTop }, fg);
+  make('stop', { offset: '100%', 'stop-color': C.stage, 'stop-opacity': 0 }, fg);
+  var glow = make('filter', { id: 'glow', x: '-20%', y: '-50%', width: '140%', height: '200%' }, defs);
+  make('feGaussianBlur', { stdDeviation: '5', result: 'b' }, glow);
+  var gm = make('feMerge', {}, glow);
+  make('feMergeNode', { in: 'b' }, gm);
+  make('feMergeNode', { in: 'SourceGraphic' }, gm);
+  var soft = make('filter', { id: 'soft', x: '-50%', y: '-50%', width: '200%', height: '200%' }, defs);
+  make('feGaussianBlur', { stdDeviation: '3', result: 'b' }, soft);
+  var sm = make('feMerge', {}, soft);
+  make('feMergeNode', { in: 'b' }, sm);
+  make('feMergeNode', { in: 'SourceGraphic' }, sm);
+
+  make('rect', { x: 0, y: 0, width: 1600, height: 900, fill: 'none' }, svg);
+  make('rect', { x: -400, y: 0, width: 2400, height: 900, fill: 'url(#light)' }, svg);
+  make('rect', { x: -400, y: FLOOR, width: 2400, height: 900 - FLOOR, fill: 'url(#floorGrad)' }, svg);
+  document.documentElement.style.setProperty('--bg', C.pageBg);
+  document.documentElement.style.setProperty('--stage', C.stage);
+  make('line', { x1: -400, y1: FLOOR, x2: 2000, y2: FLOOR, stroke: C.line, 'stroke-width': 2 }, svg);
+
+  var sceneLayer = make('g', {}, svg);
+  var uiLayer = make('g', {}, svg);
+
+  /* ---------- piezas reutilizables ---------- */
+  // Figura del video original. base = y del piso donde se para.
+  function figure(parent, x, base, h, opts) {
+    opts = opts || {};
+    var g = make('g', {}, parent);
+    var shadow = make('ellipse', { cx: x, cy: base + 4, rx: 70, ry: 10, fill: C.gold, opacity: 0 }, g);
+    var top = base - h, cupY = base - h * 0.6;
+    var arm = make('path', { d: 'M' + (x + 18) + ' ' + (top + 30) + ' L' + (x + 44) + ' ' + (cupY - 6), fill: 'none', 'stroke-width': 14, 'stroke-linecap': 'round' }, g);
+    var body = make('rect', { x: x - 27, y: top, width: 54, height: h, rx: 27 }, g);
+    make('line', { x1: x, y1: base - 3, x2: x, y2: base - h * 0.4, stroke: C.stage, 'stroke-width': 5, 'stroke-linecap': 'round' }, g);
+    var head = make('circle', { cx: x, cy: top - 40, r: 31 }, g);
+    var cup = make('rect', { x: x + 38, y: cupY - 26, width: 26, height: 32, rx: 4 }, g);
+    var handle = make('path', { d: 'M' + (x + 64) + ' ' + (cupY - 18) + ' q11 6 0 14', fill: 'none', 'stroke-width': 4 }, g);
+    var steams = [46, 56].map(function (ox) {
+      return make('path', { d: 'M' + (x + ox) + ' ' + (cupY - 32) + ' q-5 -8 0 -14 q5 -6 0 -12', fill: 'none', stroke: C.steam, 'stroke-width': 2.5, 'stroke-linecap': 'round', opacity: 0 }, g);
+    });
+    function update(p, w) {
+      var fc = mix(C.fig, C.figLit, p), cc = mix(C.cup, C.red, p);
+      body.setAttribute('fill', fc); head.setAttribute('fill', fc); arm.setAttribute('stroke', fc);
+      cup.setAttribute('fill', cc); handle.setAttribute('stroke', cc);
+      shadow.setAttribute('opacity', (opts.noShadow ? 0 : 0.16 * p).toFixed(3));
+      g.setAttribute('opacity', opts.dim ? (0.5 + 0.5 * p).toFixed(3) : 1);
+      steams.forEach(function (st, i) {
+        if (p < 1) { st.setAttribute('opacity', 0); return; }
+        var ph = ((w / 2.4) + i * 0.5 + x * 0.0007) % 1;
+        var op = ph < .35 ? (ph / .35) * .55 : .55 * (1 - (ph - .35) / .65);
+        st.setAttribute('opacity', op.toFixed(3));
+        st.setAttribute('transform', 'translate(0 ' + (6 - 20 * ph).toFixed(2) + ')');
+      });
+    }
+    update(0, 0);
+    return { g: g, update: update, headTop: top - 71 };
+  }
+
+  function coinShape(parent, cx, cy) {
+    return make('ellipse', { cx: cx, cy: cy, rx: 22, ry: 7, fill: C.coin, stroke: C.coinEdge, 'stroke-width': 2, opacity: 0 }, parent);
+  }
+
+  function header(g, num, title, sub) {
+    txt(g, 80, 90, 'NEGOCIO  ·  ' + num, { class: 'bb', 'font-size': 25, 'letter-spacing': 4, fill: C.gold });
+    txt(g, 76, 156, title, { class: 'xb', 'font-size': 70, fill: C.ink, 'letter-spacing': -1 });
+    if (sub) txt(g, 80, 190, sub, { class: 'bd', 'font-size': 28, fill: C.mute });
+  }
+
+  function underLabel(g, x, str, color) {
+    return txt(g, x, 808, str, { class: 'bb', 'font-size': 23, 'letter-spacing': 3, fill: color || C.dim, 'text-anchor': 'middle' });
+  }
+
+  /* ---------- motor de escenas ---------- */
+  var scenes = [];
+  function addScene(def) {
+    def.g = make('g', { display: 'none' }, sceneLayer);
+    def.items = [];
+    def.at = function (fn) { def.items.push(fn); };
+    def.build(def);
+    def.stepEnd = def.steps.slice(1).concat([def.total]);
+    scenes.push(def);
+  }
+
+  /* =====================================================
+     LÁMINA 01 · VENTA DIRECTA
+     ===================================================== */
+  PRODUCTS.forEach(function (p) { p.margin = [p.sale[0] - p.cost, p.sale[1] - p.cost]; });
+  var MAXC = 32;
+  var calc = { perDay: 1, changedAt: -10, pills: [] };
+
+  addScene({
+    key: 'venta', name: 'Venta directa',
+    steps: [0, 1.6, 4.6, 8.4, 11.8], total: 16,
+    captions: [
+      'Venta directa: compras a precio de distribuidor y vendes a precio público.',
+      'La fábrica te entrega el producto a precio de distribuidor: S/ ' + PRODUCTS[0].cost + ' la caja de ' + PRODUCTS[0].name + '.',
+      'Tú se lo vendes a tu cliente a precio público. La diferencia es tu ganancia desde la primera caja.',
+      'Tres cafés, tres márgenes. El Vita Café es el que más te deja por caja.',
+      'Vende solo 1 caja al día y mira lo que suma en ' + DAYS + ' días. Ahora prueba con 2.'
+    ],
+    notes: [
+      '', 'Ejemplo con ' + PRODUCTS[0].name + ' (caja). Precios en soles, Perú.', 'Ejemplo con ' + PRODUCTS[0].name + ' (caja). Precios en soles, Perú.',
+      'Ganancia por caja = precio público – precio distribuidor. El rango depende del precio al que vendas.',
+      'Ganancia bruta = (precio público – precio distribuidor) × cajas vendidas en ' + DAYS + ' días. No incluye costos de envío ni bonos por volumen.'
+    ],
+    build: function (S) {
+      var g = S.g, st = S.steps;
+      header(g, '11', 'Venta directa');
+
+      /* ---- Vista A: flujo fábrica → tú → cliente ---- */
+      var flow = make('g', {}, g);
+      S.at(function (t) { show(flow, 1 - ramp(t, st[3], 0.5)); });
+
+      // Fábrica
+      var fac = make('g', {}, flow);
+      var facBody = make('path', { d: 'M140 770 L140 610 L190 570 L190 610 L240 570 L240 610 L290 570 L290 610 L380 610 L380 770 Z' }, fac);
+      var chim = make('rect', { x: 330, y: 528, width: 26, height: 84, rx: 3 }, fac);
+      var wins = [];
+      [165, 225, 285].forEach(function (wx) {
+        [640, 690].forEach(function (wy) { wins.push(make('rect', { x: wx, y: wy, width: 30, height: 24, rx: 3 }, fac)); });
+      });
+      var door = make('rect', { x: 322, y: 712, width: 40, height: 58, rx: 4 }, fac);
+      var smoke = [0, 1, 2].map(function () { return make('circle', { cx: 343, cy: 512, r: 9, fill: C.steam, opacity: 0 }, fac); });
+      var facLabel = underLabel(flow, 260, 'FÁBRICA DXN');
+      S.at(function (t, w) {
+        var p = ramp(t, 0.25, 0.6);
+        var c = mix(C.off, C.figLit, p);
+        facBody.setAttribute('fill', c); chim.setAttribute('fill', c);
+        door.setAttribute('fill', mix(C.cup, C.red, p));
+        wins.forEach(function (wn) { wn.setAttribute('fill', mix(C.window, C.gold, p)); });
+        facLabel.setAttribute('fill', mix(C.dim, C.gold, p));
+        smoke.forEach(function (s, i) {
+          var ph = ((w / 3) + i / 3) % 1;
+          s.setAttribute('opacity', (p * 0.35 * (1 - ph)).toFixed(3));
+          s.setAttribute('cy', (512 - ph * 70).toFixed(1));
+          s.setAttribute('cx', (343 + Math.sin(ph * 5 + i) * 6).toFixed(1));
+          s.setAttribute('r', (8 + ph * 12).toFixed(1));
+        });
+      });
+
+      // Personas
+      var you = figure(flow, 800, FLOOR, 176);
+      var client = figure(flow, 1340, FLOOR, 160);
+      var youLabel = underLabel(flow, 800, 'TÚ · DISTRIBUIDOR');
+      var cliLabel = underLabel(flow, 1340, 'CLIENTE');
+      S.at(function (t, w) {
+        var p1 = ramp(t, st[1] + 2.0, 0.55), p2 = ramp(t, st[2] + 2.0, 0.55);
+        you.update(p1, w); client.update(p2, w);
+        youLabel.setAttribute('fill', mix(C.dim, C.gold, p1));
+        cliLabel.setAttribute('fill', mix(C.dim, C.gold, p2));
+      });
+
+      // Arcos de flujo
+      var arcs = make('g', { filter: 'url(#glow)' }, flow);
+      var a1 = make('path', { d: arcD(260, 556, 800, you.headTop - 1), pathLength: 1, fill: 'none', stroke: C.gold, 'stroke-width': 3.5, 'stroke-linecap': 'round', 'stroke-dasharray': 1, 'stroke-dashoffset': 1 }, arcs);
+      var a2 = make('path', { d: arcD(800, you.headTop - 1, 1340, client.headTop - 1), pathLength: 1, fill: 'none', stroke: C.gold, 'stroke-width': 3.5, 'stroke-linecap': 'round', 'stroke-dasharray': 1, 'stroke-dashoffset': 1 }, arcs);
+      var pts1 = samplePath(a1, 80), pts2 = samplePath(a2, 80);
+      S.at(function (t) {
+        a1.setAttribute('stroke-dashoffset', (1 - easeInOut(ramp(t, st[1] + 0.2, 0.8))).toFixed(4));
+        a2.setAttribute('stroke-dashoffset', (1 - easeInOut(ramp(t, st[2] + 0.2, 0.8))).toFixed(4));
+      });
+
+      // Caja que viaja
+      var box = make('g', {}, flow);
+      make('rect', { x: -20, y: -16, width: 40, height: 32, rx: 4, fill: C.red }, box);
+      make('rect', { x: -20, y: -16, width: 40, height: 9, rx: 3, fill: C.boxTop }, box);
+      make('rect', { x: -6, y: -2, width: 12, height: 8, rx: 1.5, fill: C.figLit, opacity: 0.85 }, box);
+      S.at(function (t) {
+        var m1 = ramp(t, st[1] + 0.9, 1.1), m2 = ramp(t, st[2] + 0.9, 1.1);
+        var pos, op;
+        if (t < st[2]) { pos = along(pts1, easeInOut(m1)); op = (m1 > 0 && m1 < 1) ? 1 : 0; }
+        else { pos = along(pts2, easeInOut(m2)); op = (m2 > 0 && m2 < 1) ? 1 : 0; }
+        box.setAttribute('transform', 'translate(' + pos[0].toFixed(1) + ' ' + (pos[1] - 14).toFixed(1) + ')');
+        show(box, op);
+      });
+
+      // Etiquetas de precio
+      function priceTag(cx, cy, big, small) {
+        var tg = make('g', {}, flow);
+        make('rect', { x: cx - 120, y: cy - 46, width: 240, height: 84, rx: 14, fill: C.panel, stroke: C.gold, 'stroke-opacity': 0.55, 'stroke-width': 1.5 }, tg);
+        txt(tg, cx, cy + 4, big, { class: 'xb num', 'font-size': 38, fill: C.gold, 'text-anchor': 'middle' });
+        txt(tg, cx, cy + 27, small, { class: 'bb', "font-size": 16, 'letter-spacing': 1.5, fill: C.mute, 'text-anchor': 'middle' });
+        return tg;
+      }
+      var tag1 = priceTag(530, 280, 'S/ ' + PRODUCTS[0].cost, 'PRECIO DISTRIBUIDOR');
+      var tag2 = priceTag(1070, 272, 'S/ ' + PRODUCTS[0].sale[0] + ' – ' + PRODUCTS[0].sale[1], 'PRECIO PÚBLICO');
+      S.at(function (t) {
+        var p = ramp(t, st[1] + 0.7, 0.45), q = ramp(t, st[2] + 0.7, 0.45);
+        show(tag1, p); tag1.setAttribute('transform', 'translate(0 ' + (10 * (1 - easeOut(p))).toFixed(1) + ')');
+        show(tag2, q); tag2.setAttribute('transform', 'translate(0 ' + (10 * (1 - easeOut(q))).toFixed(1) + ')');
+      });
+
+      // Ganancia: monedas a los pies + callout
+      for (var i = 0; i < 4; i++) {
+        (function (i) {
+          var c = coinShape(flow, 862, FLOOR - 8 - i * 11);
+          S.at(function (t) {
+            var p = ramp(t, st[2] + 2.4 + i * 0.12, 0.45);
+            c.setAttribute('opacity', clamp(p / 0.6).toFixed(3));
+            c.setAttribute('transform', 'translate(0 ' + (-46 * (1 - easeBack(p))).toFixed(2) + ')');
+          });
+        })(i);
+      }
+      var gain = make('g', {}, flow);
+      make('rect', { x: 916, y: 588, width: 300, height: 128, rx: 16, fill: C.panel, stroke: C.gold, 'stroke-width': 2 }, gain);
+      txt(gain, 940, 624, 'TU GANANCIA', { class: 'bb', 'font-size': 21, 'letter-spacing': 3, fill: C.gold });
+      txt(gain, 938, 674, 'S/ ' + PRODUCTS[0].margin[0] + ' – ' + PRODUCTS[0].margin[1], { class: 'xb num', 'font-size': 48, fill: C.ink });
+      txt(gain, 940, 700, 'por cada caja que vendes', { class: 'bd', "font-size": 20, fill: C.mute });
+      S.at(function (t) {
+        var p = ramp(t, st[2] + 2.8, 0.5);
+        show(gain, p);
+        gain.setAttribute('transform', 'translate(' + (-14 * (1 - easeOut(p))).toFixed(1) + ' 0)');
+      });
+
+      /* ---- Vista B: ganancia por caja (barras a escala) ---- */
+      var bars = make('g', {}, g);
+      S.at(function (t) { show(bars, ramp(t, st[3] + 0.4, 0.5) * (1 - ramp(t, st[4], 0.5))); });
+      txt(bars, 80, 252, 'Lo que ganas por cada caja que vendes', { class: 'disp', 'font-size': 34, fill: C.ink });
+      var X0 = 470, PX = 4.6, rows = [352, 472, 592];
+      // eje
+      [0, 50, 100, 150].forEach(function (v) {
+        make('line', { x1: X0 + v * PX, y1: 300, x2: X0 + v * PX, y2: 640, stroke: C.line, 'stroke-width': 1.5, 'stroke-dasharray': '3 6' }, bars);
+        txt(bars, X0 + v * PX, 668, 'S/ ' + v, { class: 'bd num', 'font-size': 23, fill: C.dim, 'text-anchor': 'middle' });
+      });
+      PRODUCTS.forEach(function (pr, idx) {
+        var y = rows[idx], H = 48;
+        txt(bars, 80, y - 2, pr.name, { class: 'disp', 'font-size': 34, fill: C.ink });
+        txt(bars, 80, y + 24, 'Precio público S/ ' + pr.sale[0] + ' – ' + pr.sale[1], { class: 'bd', 'font-size': 26, fill: C.mute });
+        var cost = make('rect', { x: X0, y: y - H / 2, height: H, rx: 6, fill: C.cup }, bars);
+        var costT = txt(bars, X0 + 16, y + 6, 'Compras S/ ' + pr.cost, { class: 'bb num', 'font-size': 28, fill: C.ink });
+        var mSolid = make('rect', { y: y - H / 2, height: H, fill: C.gold }, bars);
+        var mRange = make('rect', { y: y - H / 2, height: H, fill: C.gold, 'fill-opacity': 0.28, stroke: C.gold, 'stroke-width': 1.5, 'stroke-dasharray': '4 4' }, bars);
+        var gl = make('g', {}, bars);
+        txt(gl, 1250, y + 2, '+ S/ ' + pr.margin[0] + ' – ' + pr.margin[1], { class: 'xb num', 'font-size': 36, fill: C.gold });
+        txt(gl, 1252, y + 26, 'de ganancia por caja', { class: 'bd', 'font-size': 25, fill: C.mute });
+        S.at(function (t) {
+          var t0 = st[3] + 0.7 + idx * 0.25;
+          var pc = easeOut(ramp(t, t0, 0.5)), pm = easeOut(ramp(t, t0 + 0.45, 0.5)), pr2 = easeOut(ramp(t, t0 + 0.8, 0.4));
+          cost.setAttribute('width', Math.max(0.01, pr.cost * PX * pc).toFixed(1));
+          costT.setAttribute('opacity', pc.toFixed(3));
+          var xs = X0 + pr.cost * PX;
+          mSolid.setAttribute('x', xs); mSolid.setAttribute('width', Math.max(0.01, pr.margin[0] * PX * pm).toFixed(1));
+          mRange.setAttribute('x', xs + pr.margin[0] * PX); mRange.setAttribute('width', Math.max(0.01, (pr.margin[1] - pr.margin[0]) * PX * pr2).toFixed(1));
+          mRange.setAttribute('opacity', pr2.toFixed(3));
+          show(gl, ramp(t, t0 + 1.0, 0.4));
+        });
+      });
+      // leyenda
+      var lg = make('g', {}, bars);
+      make('rect', { x: 470, y: 694, width: 22, height: 14, rx: 3, fill: C.cup }, lg);
+      txt(lg, 500, 706, 'lo que pagas', { class: 'bd', 'font-size': 23, fill: C.mute });
+      make('rect', { x: 660, y: 694, width: 22, height: 14, rx: 3, fill: C.gold }, lg);
+      txt(lg, 690, 706, 'ganancia segura (precio mínimo)', { class: 'bd', 'font-size': 23, fill: C.mute });
+      make('rect', { x: 1080, y: 694, width: 22, height: 14, rx: 3, fill: C.gold, 'fill-opacity': 0.28, stroke: C.gold, 'stroke-dasharray': '3 3' }, lg);
+      txt(lg, 1110, 706, 'extra si vendes al precio máximo', { class: 'bd', 'font-size': 23, fill: C.mute });
+
+      /* ---- Vista C: cuánto ganas en un mes (interactivo) ---- */
+      var calcG = make('g', {}, g);
+      S.at(function (t) { show(calcG, ramp(t, st[4] + 0.4, 0.5)); });
+      txt(calcG, 80, 252, 'Cuánto ganas en un mes', { class: 'disp', 'font-size': 34, fill: C.ink });
+      calc.sub = txt(calcG, 80, 284, '', { class: 'bd', 'font-size': 28, fill: C.mute });
+      // leyenda de monedas
+      make('ellipse', { cx: 102, cy: 322, rx: 16, ry: 5.5, fill: C.coin, stroke: C.coinEdge, 'stroke-width': 1.5 }, calcG);
+      txt(calcG, 128, 327, '= S/ ' + COIN_VALUE + ' de ganancia', { class: 'bd', 'font-size': 25, fill: C.mute });
+      make('ellipse', { cx: 410, cy: 322, rx: 16, ry: 5.5, fill: C.coin, 'fill-opacity': 0.22, stroke: C.gold, 'stroke-width': 1.5, 'stroke-dasharray': '3 3' }, calcG);
+      txt(calcG, 436, 327, '= extra si vendes al precio máximo', { class: 'bd', 'font-size': 25, fill: C.mute });
+
+      // Botones 1 / 2 cajas
+      [1, 2].forEach(function (n, i) {
+        var b = make('g', { class: 'btn', role: 'button', 'aria-label': n + ' caja' + (n > 1 ? 's' : '') + ' al día' }, calcG);
+        var x = 1100 + i * 214;
+        var r = make('rect', { x: x, y: 222, width: 200, height: 52, rx: 26, 'stroke-width': 2, stroke: C.gold, 'stroke-opacity': 0.6 }, b);
+        var tt = txt(b, x + 100, 255, n + (n > 1 ? ' cajas' : ' caja') + ' al día', { class: 'bb', 'font-size': 25, 'text-anchor': 'middle' });
+        b.addEventListener('click', function (e) { e.stopPropagation(); setPerDay(n); });
+        calc.pills.push({ n: n, r: r, t: tt });
+      });
+      calc.calcG = calcG;
+
+      var COLS = [80, 600, 1120];
+      calc.cols = PRODUCTS.map(function (pr, ci) {
+        var left = COLS[ci], cx = left + 46;
+        var coins = [];
+        for (var k = 0; k < MAXC; k++) {
+          var e = coinShape(calcG, cx, FLOOR - 8 - k * 12);
+          coins.push({ el: e, cur: 0, tgt: 0, lvl: 0, changeAt: -10, dropAt: -10 });
+        }
+        txt(calcG, left + 106, 560, pr.name, { class: 'disp', 'font-size': 30, fill: C.ink });
+        var big = txt(calcG, left + 104, 612, '', { class: 'xb num', 'font-size': 42, fill: C.gold });
+        var per = txt(calcG, left + 106, 646, '', { class: 'bd', 'font-size': 26, fill: C.mute });
+        var caja = txt(calcG, left + 106, 672, '', { class: 'bd num', 'font-size': 26, fill: C.mute });
+        return { pr: pr, coins: coins, big: big, per: per, caja: caja, dMin: 0, dMax: 0, revealAt: st[4] + 0.8 + ci * 0.25 };
+      });
+      applyTargets(true);
+    }
+  });
+
+  function applyTargets(initial) {
+    var n = calc.perDay;
+    calc.cols.forEach(function (col) {
+      var mn = col.pr.margin[0] * n * DAYS, mx = col.pr.margin[1] * n * DAYS;
+      col.tMin = mn; col.tMax = mx;
+      var nMin = Math.min(MAXC, Math.round(mn / COIN_VALUE)), nMax = Math.min(MAXC, Math.round(mx / COIN_VALUE));
+      var firstNew = 0;
+      col.coins.forEach(function (c, k) {
+        var lvl = k < nMin ? 2 : k < nMax ? 1 : 0;
+        if (lvl !== c.lvl || initial) {
+          if (c.lvl === 0 && lvl > 0 && !initial) { c.dropAt = wall + firstNew * 0.035; firstNew++; }
+          c.lvl = lvl;
+          c.tgt = lvl === 0 ? 0 : 1;
+          if (initial) c.cur = c.tgt;
+        }
+        c.el.setAttribute('fill-opacity', lvl === 1 ? 0.22 : 1);
+        c.el.setAttribute('stroke', lvl === 1 ? C.gold : C.coinEdge);
+        c.el.setAttribute('stroke-dasharray', lvl === 1 ? '3 3' : 'none');
+      });
+      col.per.textContent = 'al mes · ' + n * DAYS + ' cajas vendidas';
+      col.caja.textContent = 'S/ ' + col.pr.margin[0] + ' – ' + col.pr.margin[1] + ' por caja × ' + n * DAYS;
+    });
+    calc.sub.textContent = 'Vendiendo ' + n + (n > 1 ? ' cajas' : ' caja') + ' al día durante ' + DAYS + ' días';
+    calc.pills.forEach(function (p) {
+      var on = p.n === n;
+      p.r.setAttribute('fill', on ? C.gold : C.panel);
+      p.t.setAttribute('fill', on ? C.stage : C.ink);
+    });
+  }
+  function setPerDay(n) {
+    if (calc.perDay === n) return;
+    calc.perDay = n; calc.changedAt = wall;
+    applyTargets(false);
+  }
+  // Animación de la calculadora (depende de t para revelar y del reloj para el cambio 1↔2)
+  scenes[0].at(function (t, w, dt) {
+    var st = scenes[0].steps;
+    var pe = t > st[4] + 0.5 ? 'auto' : 'none';
+    calc.pills.forEach(function (p) { p.r.parentNode.style.pointerEvents = pe; });
+    calc.cols.forEach(function (col, ci) {
+      var reveal = ramp(t, col.revealAt, 1.2);
+      col.coins.forEach(function (c, k) {
+        c.cur += (c.tgt - c.cur) * Math.min(1, dt * 10);
+        var ap = ramp(t, col.revealAt + k * 0.035, 0.4);
+        var dropP = clamp((w - c.dropAt) / 0.4);
+        var y = ap < 1 ? -40 * (1 - easeBack(ap)) : (dropP < 1 ? -40 * (1 - easeBack(dropP)) : 0);
+        var op = c.cur * clamp(ap / 0.6) * (dropP < 1 ? clamp(dropP / 0.5) : 1);
+        c.el.setAttribute('opacity', op.toFixed(3));
+        c.el.setAttribute('transform', 'translate(0 ' + y.toFixed(2) + ')');
+      });
+      col.dMin += (col.tMin * reveal - col.dMin) * Math.min(1, dt * 7);
+      col.dMax += (col.tMax * reveal - col.dMax) * Math.min(1, dt * 7);
+      if (Math.abs(col.dMin - col.tMin * reveal) < Math.max(1, col.tMin * 0.005)) col.dMin = col.tMin * reveal;
+      if (Math.abs(col.dMax - col.tMax * reveal) < Math.max(1, col.tMax * 0.005)) col.dMax = col.tMax * reveal;
+      col.big.textContent = soles(col.dMin) + ' – ' + Math.round(col.dMax).toLocaleString('en-US');
+    });
+  });
+
+  /* ---------- título, navegación, leyendas ---------- */
+  var caption = txt(uiLayer, 80, 856, '', { class: 'bd', 'font-size': 31, fill: C.ink });
+  var note = txt(uiLayer, 80, 884, '', { class: 'bd', 'font-size': 21, fill: C.dim });
+  var navItems = [];
+  var NAVX = [1380];
+  scenes.forEach(function (sc, i) {
+    var it = make('g', { class: 'btn', role: 'button', 'aria-label': 'Ir a ' + sc.name }, uiLayer);
+    make('rect', { x: NAVX[i] - 8, y: 70, width: i === 0 ? 168 : i === 1 ? 118 : 96, height: 30, fill: 'transparent' }, it);
+    var label = txt(it, NAVX[i], 91, LAMINA_NUM + '  ' + sc.name, { class: 'bb', 'font-size': 25, 'letter-spacing': 1 });
+    it.addEventListener('click', function (e) { e.stopPropagation(); goScene(i, 0, false); });
+    navItems.push(label);
+  });
+  var stepDots = make('g', {}, uiLayer);
+
+  /* ---------- reproducción ---------- */
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var cur = 0, step = 0, t = 0, target = 0, last = null, capAt = 0;
+
+  function refreshUI() {
+    setTimeout(function () { window.__report && window.__report(); }, 0);
+    var sc = scenes[cur];
+    scenes.forEach(function (s, i) { s.g.setAttribute('display', i === cur ? 'inline' : 'none'); });
+    navItems.forEach(function (n, i) { n.setAttribute('fill', i === cur ? C.ink : C.dim); });
+    while (stepDots.firstChild) stepDots.removeChild(stepDots.firstChild);
+    for (var k = 0; k < sc.steps.length; k++) {
+      make('circle', { cx: NAVX[cur] + 4 + k * 13, cy: 114, r: 3.5, fill: k <= step ? C.gold : C.line }, stepDots);
+    }
+    caption.textContent = sc.captions[step] || '';
+    note.textContent = (sc.notes && sc.notes[step]) || '';
+    capAt = wall;
+  }
+
+  function goScene(i, s, instant) {
+    if (i < 0 || i >= scenes.length) return;
+    cur = i; step = s;
+    var sc = scenes[cur];
+    if (instant || reduce) { t = sc.stepEnd[s]; }
+    else { t = sc.steps[s]; }
+    target = sc.stepEnd[s];
+    refreshUI();
+  }
+  function next() {
+    var sc = scenes[cur];
+    if (step < sc.steps.length - 1) { step++; t = Math.max(t, sc.steps[step]); if (reduce) t = sc.stepEnd[step]; target = sc.stepEnd[step]; refreshUI(); }
+    else if (cur < scenes.length - 1) goScene(cur + 1, 0, false);
+  }
+  function prev() {
+    var sc = scenes[cur];
+    if (step > 0) { step--; t = sc.stepEnd[step]; target = t; refreshUI(); }
+    else if (cur > 0) { goScene(cur - 1, scenes[cur - 1].steps.length - 1, true); }
+  }
+
+  function loop(now) {
+    if (window.__paused) { last = null; requestAnimationFrame(loop); return; }
+    if (last === null) last = now;
+    var dt = Math.min(0.1, (now - last) / 1000); last = now;
+    wall += dt;
+    if (t < target) t = Math.min(target, t + dt);
+    var sc = scenes[cur];
+    sc.items.forEach(function (fn) { fn(t, wall, dt); });
+    var cp = clamp((wall - capAt) / 0.5);
+    caption.setAttribute('opacity', cp.toFixed(3));
+    caption.setAttribute('transform', 'translate(0 ' + (8 * (1 - easeOut(cp))).toFixed(1) + ')');
+    note.setAttribute('opacity', cp.toFixed(3));
+    requestAnimationFrame(loop);
+  }
+
+  
+  /* --- integración con la presentación principal (por mensajes) --- */
+  function __st() { return { id: window.__refId, atEnd: cur === scenes.length - 1 && step === scenes[cur].steps.length - 1, atStart: cur === 0 && step === 0 }; }
+  function __report() { try { parent.postMessage({ dxnState: __st() }, '*'); } catch (err) {} }
+  window.__report = __report;
+  window.addEventListener('message', function (e) {
+    var c = e.data && e.data.dxnCmd; if (!c) return;
+    if (c === 'next') next();
+    else if (c === 'prev') prev();
+    else if (c === 'reset') goScene(0, 0, false);
+    else if (c === 'toEnd') { var l = scenes.length - 1; goScene(l, scenes[l].steps.length - 1, true); }
+    else if (c === 'pause') window.__paused = true;
+    else if (c === 'play') window.__paused = false;
+    __report();
+  });
+  window.addEventListener('keydown', function (e) {
+    var k = e.key;
+    if (['ArrowRight','ArrowLeft',' ','PageDown','PageUp','Enter','f','F','n','N','o','O','Home','Escape'].indexOf(k) >= 0) {
+      e.stopImmediatePropagation(); e.preventDefault();
+      try { parent.postMessage({ dxnKey: k }, '*'); } catch (err) {}
+    }
+  }, true);
+  window.__api = { toEnd: function () { var l = scenes.length - 1; goScene(l, scenes[l].steps.length - 1, true); } };
+
+  var frame = document.getElementById('frame');
+  frame.addEventListener('click', function () {
+    if (__st().atEnd && window.parent !== window) { try { parent.postMessage({ dxnKey: 'ArrowRight' }, '*'); } catch (err) {} }
+    else next();
+  });
+  var sx0 = null, sy0 = null;
+  frame.addEventListener('touchstart', function (e) { sx0 = e.touches[0].clientX; sy0 = e.touches[0].clientY; }, { passive: true });
+  frame.addEventListener('touchend', function (e) {
+    if (sx0 === null) return;
+    var dx = e.changedTouches[0].clientX - sx0, dy = e.changedTouches[0].clientY - sy0; sx0 = null;
+    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+      e.preventDefault();
+      try { parent.postMessage({ dxnKey: dx < 0 ? 'PageDown' : 'PageUp' }, '*'); } catch (err) {}
+    }
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown' || e.key === 'Enter') { e.preventDefault(); next(); }
+    else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); prev(); }
+    else if ((e.key === '1' || e.key === '2') && cur === 0 && step === 4) { setPerDay(+e.key); }
+    else if (e.key === 'f' || e.key === 'F') {
+      try {
+        if (document.fullscreenElement) document.exitFullscreen();
+        else if (frame.requestFullscreen) frame.requestFullscreen().catch(function () {});
+      } catch (err) {}
+    }
+  });
+  window.addEventListener('hashchange', function () {
+    var h = location.hash.slice(1);
+    scenes.forEach(function (s, i) { if (s.key === h && i !== cur) goScene(i, 0, false); });
+  });
+
+  // Captura determinista para exportar a video: ?scene=0&t=5
+  window.__goto = function (i, s) { goScene(i, s, true); };
+  window.__draw = function (i, tt, ww) {
+    cur = i; refreshUI(); t = tt; target = tt;
+    scenes[i].items.forEach(function (fn) { fn(tt, ww === undefined ? tt : ww, 1); });
+  };
+
+  var startIdx = 0;
+  var hk = location.hash.slice(1);
+  scenes.forEach(function (s, i) { if (s.key === hk) startIdx = i; });
+  goScene(startIdx, 0, false);
+  requestAnimationFrame(loop);
+  frame.focus({ preventScroll: true });
+})();
+</script>
+</body>
+</html>

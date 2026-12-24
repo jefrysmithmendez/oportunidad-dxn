@@ -1,0 +1,63 @@
+/* ===== Versión CELULAR HORIZONTAL =====
+   Misma presentación que la de PC. Cambios: ocupa toda la pantalla del celular,
+   las franjas laterales toman el color de la sección y la letra pequeña es más grande. */
+.viewport { padding: 0 !important; }
+.stage { border-radius: 0; box-shadow: none; }
+body { transition: background-color 800ms; }
+
+/* Barra superior */
+.tab { font-size: 29px; }
+.brandtag { display: none; }
+.winctl button { width: 64px; height: 64px; }
+
+/* Textos base */
+.eyebrow { font-size: 23px; }
+.lead { font-size: 34px; }
+.src { font-size: 19px; }
+.chip { font-size: 23px; }
+.tap { font-size: 23px; }
+.hint { font-size: 21px; }
+.pager { font-size: 24px; }
+.pager button { width: 64px; height: 64px; }
+.thumb .cap { font-size: 28px; }
+.thumb .cap small { font-size: 22px; }
+
+/* Por lámina */
+.cover-by { font-size: 28px; }
+.pain .n { font-size: 26px; }
+.station .t { font-size: 30px; }
+.qpanel p { font-size: 32px; }
+.gstat p { font-size: 30px; }
+.pdata li { font-size: 29px; }
+.esc-bar .in small { font-size: 21px; }
+.esc-bar .in i { font-size: 24px; }
+.esc-side span { font-size: 21px; }
+.esc-base h4 { font-size: 26px; }
+.esc-base p { font-size: 25px; }
+.gcard .days small { font-size: 21px; }
+.gcard h3 span { font-size: 22px; }
+.gcard p { font-size: 25px; line-height: 1.3; }
+.gstats3 p { font-size: 24px; }
+.cdesc p { font-size: 30px; }
+.flip .front .lab span { font-size: 20px; }
+.flip .back h4 { font-size: 21px; }
+.flip .back li { font-size: 25px; }
+.seg button { font-size: 28px; }
+.pcard p { font-size: 27px; }
+.pcard .lock { font-size: 19px; }
+.stp p { font-size: 27px; }
+.qrcard small { font-size: 22px; }
+.btn-ghost { font-size: 24px; }
+.copied { font-size: 21px; }
+.legal h4 { font-size: 21px; }
+.pk-badge, .pk-tag { font-size: 20px; }
+.pk-price small { font-size: 24px; }
+.pk-list li { font-size: 24px; }
+.pk-note { font-size: 21px; }
+.pk-cta { font-size: 25px; }
+.pk-band li { font-size: 22px; }
+
+/* Escenario ancho: el contenido queda centrado y el fondo llega a los bordes */
+.slide { left: calc(50% - 960px); right: auto; width: 1920px; }
+.slide.ref { left: 0; width: 100%; }
+.refframe { width: 100%; }

@@ -1,0 +1,637 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tu arranque en DXN</title>
+<!--
+  NEGOCIO DXN · LÁMINA 18 · TU ARRANQUE (qué pasa después de entrar)
+
+  CÓMO USAR
+  - Se ve dentro de la presentación (lámina 18). Suelta, se abre con Chrome o Edge.
+  - Clic, flecha derecha o barra espaciadora: siguiente paso.  Flecha izquierda: paso anterior.
+  - En el último paso, "Abrir WhatsApp" abre el chat con Jefry.
+
+  CÓMO EDITAR (con Bloc de notas o VS Code, nunca con Word)
+  - En "CONFIGURACIÓN EDITABLE": TITULO, SUBTITULO, ETAPAS (lo que hace Jefry y lo que haces tú),
+    FORMACION, RESPALDO, CUPOS_TEXTO y WHATSAPP.
+  - Textos de abajo de cada paso: arreglos "captions" y "notes". Busca "LÁMINA 18".
+-->
+<link rel="stylesheet" href="../fonts/fonts.css">
+<style>
+  /* Escenario 16:9 único, oscuro y cálido, continuación de "La Red Horizontal". */
+  :root {
+    color-scheme: dark;
+    --bg: #0F0D0C;
+    --stage: #121010;
+    --ink: #ECE4DE;
+    --gold: #E2B458;
+    --display: 'Bricolage Grotesque', 'Arial Narrow', system-ui, sans-serif;
+    --body: 'Figtree', 'Segoe UI', system-ui, sans-serif;
+  }
+  html, body { height: 100%; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    display: grid; place-items: center; overflow: hidden;
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+    padding-block: 12px; box-sizing: border-box;
+  }
+  .frame {
+    width: min(100%, calc((100dvh - 24px) * 16 / 9));
+    max-width: 100%;
+    aspect-ratio: 16 / 9;
+    background: var(--stage);
+    cursor: pointer;
+    outline: none;
+  }
+  .frame:fullscreen { width: 100vw; height: 100vh; aspect-ratio: auto; }
+  .frame:focus-visible { box-shadow: 0 0 0 2px var(--gold); }
+  svg { display: block; width: 100%; height: 100%; user-select: none; -webkit-user-select: none; }
+  .disp { font-family: var(--display); font-weight: 700; }
+  .xb { font-family: var(--display); font-weight: 800; }
+  .bd { font-family: var(--body); font-weight: 500; }
+  .bb { font-family: var(--body); font-weight: 700; }
+  .num { font-variant-numeric: tabular-nums; }
+  .btn { cursor: pointer; }
+  .btn:hover rect { stroke-opacity: 1; }
+</style>
+<style id="deck-embed">
+html,body{background:transparent!important}
+body{padding:0!important;display:block!important}
+.frame{width:100vw!important;height:100vh!important;aspect-ratio:auto!important;background:transparent!important;box-shadow:none!important}
+.frame:focus-visible{box-shadow:none!important}
+svg{overflow:visible!important}
+html,body{overflow:hidden!important}
+</style>
+</head>
+<body>
+
+<div class="frame" id="frame" tabindex="0" title="Clic o flecha derecha: siguiente paso. Flecha izquierda: paso anterior. F: pantalla completa.">
+  <svg id="stage" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid meet" aria-label="Negocio DXN: Tu arranque"></svg>
+</div>
+
+<script>window.__refId = 'arranque';</script>
+<script>
+(function () {
+  var NS = 'http://www.w3.org/2000/svg';
+  var FLOOR = 770;
+
+  /* =========================================================
+     CONFIGURACIÓN EDITABLE
+     Cambia los valores, guarda el archivo y recarga la página.
+     Colores en formato hexadecimal de 6 dígitos: '#RRGGBB'. El fondo se cambia en la sección "Fondo" de C.
+     ========================================================= */
+
+  // ---- Colores ----
+  var C = {
+    stage:    '#16120A', // fondo del escenario
+    line:     '#2F281B', // línea del piso y separadores
+    ink:      '#ECE4DE', // texto principal
+    mute:     '#ADA18C', // texto secundario
+    dim:      '#766A56', // texto apagado / notas
+    gold:     '#E2B458', // acento dorado: arcos, montos, botones
+    red:      '#B8452E', // tazas, cajas de producto, paquetes IOC
+    ruby:     '#C9553B', // color del rango Estrella Rubí
+    coin:     '#E5C06A', // relleno de monedas
+    coinEdge: '#9A782C', // borde de monedas
+    fig:      '#615745', // persona apagada
+    figLit:   '#ECE4DE', // persona iluminada (y color del rango Diamante)
+    cup:      '#3F3626', // taza apagada y barra "lo que pagas"
+    steam:    '#A0937C', // vapor del café y humo de la fábrica
+    panel:    '#201A10', // fondo de etiquetas y recuadros
+    dot:      '#2E2618', // puntos apagados del árbol IOC
+    off:      '#3C3322', // fábrica y bordes de escalón apagados
+    window:   '#261F14', // ventanas de la fábrica apagadas
+    boxTop:   '#D9694E', // franja clara de la caja de producto
+    block:    '#1D170E', // escalón apagado
+    blockLit: '#262014', // escalón encendido
+    // ---- Fondo ----
+    pageBg:   '#16120A', // franjas fuera del escenario (bordes de la pantalla)
+    glow:     '#463719', // luz cálida que cae desde arriba (pon el mismo color que stage para quitarla)
+    glowMid:  '#221A0E', // transición de la luz
+    floorTop: '#241D11'  // color del piso (se funde hacia stage)
+  };
+
+  // ---- Lámina 18 · Tu arranque ----
+  var TITULO = 'Así empiezas: no vas solo';
+  var SUBTITULO = 'Tú invitas, yo presento. Aprendes viendo y después lo haces tú.';
+  var COLOR_TU = '#8FB3D9';   // color del carril "Lo que haces tú"
+  // Cada etapa: cuándo, nombre, lo que hace Jefry, lo que haces tú (primera línea = título, luego 2 líneas)
+  // cargaYo / cargaTu: largo de la barra (0 a 1). Muestra cómo Jefry va soltando y tú vas tomando el control.
+  var ETAPAS = [
+    { cuando: 'DÍA 1', nombre: 'Bienvenida',
+      yo: ['Te doy la bienvenida', 'Activamos tu cuenta y', 'te sumo al grupo.'],
+      tu: ['Eliges cómo entrar', 'Empresarial, Kit de inicio', 'u Online Pass.'],
+      cargaYo: 1, cargaTu: 0.25, frase: 'Día 1: te doy la bienvenida y activamos tu cuenta.' },
+    { cuando: 'SEMANA 1', nombre: 'Primera reunión',
+      yo: ['Presento por ti', 'En casa, por Zoom o', 'presencial, a tus invitados.'],
+      tu: ['Invitas', 'Armas tu lista de', 'contactos y los invitas.'],
+      cargaYo: 0.8, cargaTu: 0.45, frase: 'Semana 1: tú invitas, yo presento.' },
+    { cuando: 'SEMANAS 2 A 4', nombre: 'Aprendes viendo',
+      yo: ['Cerramos juntos', 'Conversaciones 1 a 1', 'con tus interesados.'],
+      tu: ['Observas y atiendes', 'Tomas nota y atiendes', 'tus primeros pedidos.'],
+      cargaYo: 0.55, cargaTu: 0.7, frase: 'Semanas 2 a 4: cerramos juntos y aprendes viendo.' },
+    { cuando: 'MES 2', nombre: 'Duplicas',
+      yo: ['Te respaldo', 'Te acompaño en tus', 'presentaciones.'],
+      tu: ['Presentas tú', 'Enseñas lo que aprendiste', 'y formas tu equipo.'],
+      cargaYo: 0.3, cargaTu: 1, frase: 'Mes 2: presentas tú, con mi respaldo.' }
+  ];
+  var FORMACION = ['Reuniones en casa', 'Zoom', 'Presenciales en Lima', 'Centros de formación DXN en todo el Perú'];
+  var RESPALDO = 'Con el respaldo de mi línea de patrocinio';
+  // Extras personales de Jefry para toda su comunidad (los mismos de la lámina 15)
+  var EXTRAS_TITULO = 'LO QUE TE SUMO YO';
+  var EXTRAS = [
+    { ic: 'web', t: 'Sitio web' },
+    { ic: 'folder', t: 'Carpetas' },
+    { ic: 'user', t: 'Marca personal' },
+    { ic: 'mic', t: 'Oratoria' },
+    { ic: 'mega', t: 'Equipo de marketing' },
+    { ic: 'calc', t: 'Contador MLM' }
+  ];
+  var ICONOS = {
+    web: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/>',
+    folder: '<path d="M3 6.5A1.5 1.5 0 0 1 4.5 5H9l2 2.5h8.5A1.5 1.5 0 0 1 21 9v9.5a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18.5z"/>',
+    user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/>',
+    mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',
+    mega: '<path d="M3 10v4a1 1 0 0 0 1 1h3l8 5V4L7 9H4a1 1 0 0 0-1 1z"/><path d="M18.5 8.5a5 5 0 0 1 0 7"/>',
+    calc: '<rect x="5" y="2.5" width="14" height="19" rx="2"/><path d="M8 6.5h8M8.5 11h.01M12 11h.01M15.5 11h.01M8.5 14.5h.01M12 14.5h.01M15.5 14.5h.01M8.5 18h.01M12 18h.01M15.5 18h.01"/>'
+  };
+  var CUPOS_TEXTO = 'Cupos limitados cada mes';
+  var WHATSAPP = {
+    numero: '910 552 273',
+    enlace: 'https://wa.me/51910552273?text=Hola%20Jefry%2C%20vi%20la%20presentaci%C3%B3n%20de%20DXN%20y%20quiero%20agendar%20mi%20bienvenida'
+  };
+
+  // ---- Fondo con imagen (opcional) ----
+  // Pon la ruta de una imagen para usarla como fondo de toda la lámina, por ejemplo 'imagenes/fondo.jpg'.
+  // Déjalo '' para usar el fondo de color (sección "Fondo" de C).
+  var FONDO_IMAGEN = '';
+  var FONDO_OSCURECER = 0.6;   // 0 = imagen tal cual · 1 = negro total. Entre 0.5 y 0.7 se leen bien los textos.
+
+  /* ===================== FIN DE LA CONFIGURACIÓN ===================== */
+
+  var LAMINA_NUM = '18';
+  var wall = 0;
+
+  function fmt(v) { return Math.round(v).toLocaleString('en-US'); }
+
+  /* ---------- utilidades ---------- */
+  function make(tag, attrs, parent) {
+    var n = document.createElementNS(NS, tag);
+    for (var k in attrs) n.setAttribute(k, attrs[k]);
+    if (parent) parent.appendChild(n);
+    return n;
+  }
+  function txt(parent, x, y, str, attrs) {
+    var a = { x: x, y: y };
+    for (var k in attrs) a[k] = attrs[k];
+    var n = make('text', a, parent);
+    n.textContent = str;
+    return n;
+  }
+  function clamp(v) { return v < 0 ? 0 : v > 1 ? 1 : v; }
+  function easeInOut(p) { return p < .5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2; }
+  function easeOut(p) { return 1 - Math.pow(1 - p, 3); }
+  function easeBack(p) { var c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * Math.pow(p - 1, 3) + c1 * Math.pow(p - 1, 2); }
+  function hex(h) { return [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)]; }
+  function mix(a, b, p) {
+    var A = hex(a), B = hex(b);
+    return 'rgb(' + A.map(function (v, i) { return Math.round(v + (B[i] - v) * p); }).join(',') + ')';
+  }
+  function ramp(t, t0, d) { return clamp((t - t0) / d); }
+  function soles(v) { return 'S/ ' + Math.round(v).toLocaleString('en-US'); }
+  function arcD(x1, y1, x2, y2) {
+    var dx = Math.abs(x2 - x1), k = 60 + dx * 0.36;
+    return 'M' + x1 + ' ' + y1 + ' C' + x1 + ' ' + (y1 - k) + ' ' + x2 + ' ' + (y2 - k) + ' ' + x2 + ' ' + y2;
+  }
+  function samplePath(p, n) {
+    var L = p.getTotalLength(), pts = [];
+    for (var i = 0; i <= n; i++) { var q = p.getPointAtLength(L * i / n); pts.push([q.x, q.y]); }
+    return pts;
+  }
+  function along(pts, p) {
+    var f = p * (pts.length - 1), i = Math.min(pts.length - 2, Math.floor(f)), r = f - i;
+    return [pts[i][0] + (pts[i + 1][0] - pts[i][0]) * r, pts[i][1] + (pts[i + 1][1] - pts[i][1]) * r];
+  }
+  function show(el, op) {
+    el.setAttribute('opacity', op.toFixed(3));
+    el.setAttribute('display', op <= 0.001 ? 'none' : 'inline');
+  }
+
+  /* ---------- escenario base (igual a La Red Horizontal) ---------- */
+  var svg = document.getElementById('stage');
+  var defs = make('defs', {}, svg);
+  var rg = make('radialGradient', { id: 'light', cx: '50%', cy: '0%', r: '75%' }, defs);
+  make('stop', { offset: '0%', 'stop-color': C.glow, 'stop-opacity': '0.9' }, rg);
+  make('stop', { offset: '60%', 'stop-color': C.glowMid, 'stop-opacity': '0.4' }, rg);
+  make('stop', { offset: '100%', 'stop-color': C.stage, 'stop-opacity': '0' }, rg);
+  var fg = make('linearGradient', { id: 'floorGrad', x1: '0', y1: '0', x2: '0', y2: '1' }, defs);
+  make('stop', { offset: '0%', 'stop-color': C.floorTop }, fg);
+  make('stop', { offset: '100%', 'stop-color': C.stage, 'stop-opacity': 0 }, fg);
+  var glow = make('filter', { id: 'glow', x: '-20%', y: '-50%', width: '140%', height: '200%' }, defs);
+  make('feGaussianBlur', { stdDeviation: '5', result: 'b' }, glow);
+  var gm = make('feMerge', {}, glow);
+  make('feMergeNode', { in: 'b' }, gm);
+  make('feMergeNode', { in: 'SourceGraphic' }, gm);
+  var sgl = make('radialGradient', { id: 'scrGlow', cx: '50%', cy: '0%', r: '80%' }, defs);
+  make('stop', { offset: '0%', 'stop-color': '#8FB3D9', 'stop-opacity': 0.16 }, sgl);
+  make('stop', { offset: '100%', 'stop-color': '#8FB3D9', 'stop-opacity': 0 }, sgl);
+  var soft = make('filter', { id: 'soft', x: '-50%', y: '-50%', width: '200%', height: '200%' }, defs);
+  make('feGaussianBlur', { stdDeviation: '3', result: 'b' }, soft);
+  var sm = make('feMerge', {}, soft);
+  make('feMergeNode', { in: 'b' }, sm);
+  make('feMergeNode', { in: 'SourceGraphic' }, sm);
+
+  make('rect', { x: 0, y: 0, width: 1600, height: 900, fill: 'none' }, svg);
+  make('rect', { x: -400, y: 0, width: 2400, height: 900, fill: 'url(#light)' }, svg);
+  make('rect', { x: -400, y: FLOOR, width: 2400, height: 900 - FLOOR, fill: 'url(#floorGrad)' }, svg);
+  document.documentElement.style.setProperty('--bg', C.pageBg);
+  document.documentElement.style.setProperty('--stage', C.stage);
+  if (FONDO_IMAGEN) {
+    make('image', { href: FONDO_IMAGEN, x: 0, y: 0, width: 1600, height: 900, preserveAspectRatio: 'xMidYMid slice' }, svg);
+    make('rect', { x: 0, y: 0, width: 1600, height: 900, fill: C.stage, opacity: FONDO_OSCURECER }, svg);
+    make('line', { x1: -400, y1: FLOOR, x2: 2000, y2: FLOOR, stroke: C.line, 'stroke-width': 2 }, svg);
+  }
+  make('line', { x1: -400, y1: FLOOR, x2: 2000, y2: FLOOR, stroke: C.line, 'stroke-width': 2 }, svg);
+
+  var sceneLayer = make('g', {}, svg);
+  var uiLayer = make('g', {}, svg);
+
+  /* ---------- piezas reutilizables ---------- */
+  // Figura del video original. base = y del piso donde se para.
+  function figure(parent, x, base, h, opts) {
+    opts = opts || {};
+    var g = make('g', {}, parent);
+    var shadow = make('ellipse', { cx: x, cy: base + 4, rx: 70, ry: 10, fill: C.gold, opacity: 0 }, g);
+    var top = base - h, cupY = base - h * 0.6;
+    var arm = make('path', { d: 'M' + (x + 18) + ' ' + (top + 30) + ' L' + (x + 44) + ' ' + (cupY - 6), fill: 'none', 'stroke-width': 14, 'stroke-linecap': 'round' }, g);
+    var body = make('rect', { x: x - 27, y: top, width: 54, height: h, rx: 27 }, g);
+    make('line', { x1: x, y1: base - 3, x2: x, y2: base - h * 0.4, stroke: C.stage, 'stroke-width': 5, 'stroke-linecap': 'round' }, g);
+    var head = make('circle', { cx: x, cy: top - 40, r: 31 }, g);
+    var cup = make('rect', { x: x + 38, y: cupY - 26, width: 26, height: 32, rx: 4 }, g);
+    var handle = make('path', { d: 'M' + (x + 64) + ' ' + (cupY - 18) + ' q11 6 0 14', fill: 'none', 'stroke-width': 4 }, g);
+    var steams = [46, 56].map(function (ox) {
+      return make('path', { d: 'M' + (x + ox) + ' ' + (cupY - 32) + ' q-5 -8 0 -14 q5 -6 0 -12', fill: 'none', stroke: C.steam, 'stroke-width': 2.5, 'stroke-linecap': 'round', opacity: 0 }, g);
+    });
+    function update(p, w) {
+      var fc = mix(C.fig, C.figLit, p), cc = mix(C.cup, C.red, p);
+      body.setAttribute('fill', fc); head.setAttribute('fill', fc); arm.setAttribute('stroke', fc);
+      cup.setAttribute('fill', cc); handle.setAttribute('stroke', cc);
+      shadow.setAttribute('opacity', (opts.noShadow ? 0 : 0.16 * p).toFixed(3));
+      g.setAttribute('opacity', opts.dim ? (0.5 + 0.5 * p).toFixed(3) : 1);
+      steams.forEach(function (st, i) {
+        if (p < 1) { st.setAttribute('opacity', 0); return; }
+        var ph = ((w / 2.4) + i * 0.5 + x * 0.0007) % 1;
+        var op = ph < .35 ? (ph / .35) * .55 : .55 * (1 - (ph - .35) / .65);
+        st.setAttribute('opacity', op.toFixed(3));
+        st.setAttribute('transform', 'translate(0 ' + (6 - 20 * ph).toFixed(2) + ')');
+      });
+    }
+    update(0, 0);
+    return { g: g, update: update, headTop: top - 71 };
+  }
+
+  function coinShape(parent, cx, cy) {
+    return make('ellipse', { cx: cx, cy: cy, rx: 22, ry: 7, fill: C.coin, stroke: C.coinEdge, 'stroke-width': 2, opacity: 0 }, parent);
+  }
+
+  function header(g, num, title, sub) {
+    txt(g, 80, 90, 'EMPEZAR  ·  ' + num, { class: 'bb', 'font-size': 25, 'letter-spacing': 4, fill: C.gold });
+    txt(g, 76, 156, title, { class: 'xb', 'font-size': 70, fill: C.ink, 'letter-spacing': -1 });
+    if (sub) txt(g, 80, 190, sub, { class: 'bd', 'font-size': 28, fill: C.mute });
+  }
+
+  function underLabel(g, x, str, color) {
+    return txt(g, x, 808, str, { class: 'bb', 'font-size': 23, 'letter-spacing': 3, fill: color || C.dim, 'text-anchor': 'middle' });
+  }
+
+  var imgRefs = [];
+  function imgEl(parent, key, x, y, w, h, extra) {
+    var a = { x: x, y: y, width: w, height: h, preserveAspectRatio: 'xMidYMax meet' };
+    for (var k in extra) a[k] = extra[k];
+    var im = make('image', a, parent); imgRefs.push([im, key]); return im;
+  }
+  function chip(parent, x, y, str, color, filled) {
+    var w = str.length * 8.6 + 32;
+    make('rect', { x: x, y: y, width: w, height: 36, rx: 18, fill: filled ? color : 'none', stroke: color, 'stroke-width': 1.5, 'stroke-opacity': filled ? 1 : 0.6 }, parent);
+    txt(parent, x + w / 2, y + 24, str, { class: 'bb', "font-size": 15, fill: filled ? C.stage : C.ink, 'text-anchor': 'middle' });
+    return w;
+  }
+  /* ---------- motor de escenas ---------- */
+  var scenes = [];
+  function addScene(def) {
+    def.g = make('g', { display: 'none' }, sceneLayer);
+    def.items = [];
+    def.at = function (fn) { def.items.push(fn); };
+    def.build(def);
+    def.stepEnd = def.steps.slice(1).concat([def.total]);
+    scenes.push(def);
+  }
+
+  /* =====================================================
+     LÁMINA 18 · TU ARRANQUE (qué pasa después de entrar)
+     ===================================================== */
+  addScene({
+    key: 'arranque', name: 'Tu arranque',
+    steps: [0, 2.0, 4.2, 6.4, 8.6, 10.8, 12.8, 15.0], total: 18,
+    captions: [
+      'Después de entrar, no empiezas solo. Así es tu arranque.',
+      ETAPAS[0].frase, ETAPAS[1].frase, ETAPAS[2].frase, ETAPAS[3].frase,
+      'Formación continua, en el formato que te quede mejor.',
+      'Y para toda mi comunidad, esto te sumo yo.',
+      'Tu primer paso: agendamos tu bienvenida. Escríbeme al ' + WHATSAPP.numero + '.'
+    ],
+    notes: [
+      '',
+      '', '', '',
+      'Los tiempos son referenciales: cada persona avanza a su ritmo. Los resultados dependen de tu trabajo y constancia.',
+      '',
+      'Beneficios personales de Jefry para su comunidad; no forman parte de la oferta oficial de DXN.',
+      'Acompañamiento personal con cupos limitados cada mes. Los ingresos no están garantizados.'
+    ],
+    build: function (S) {
+      var g = S.g, st = S.steps;
+      var YO = C.gold, TU = COLOR_TU;
+      var X = [420, 740, 1060, 1380], CW = 290, AX = 410;
+      var TOPY = 222, BOTY = 486, CH = 120;
+
+      var lanes = make('g', {}, g);
+      header(g, '18', TITULO, SUBTITULO);
+
+      // etiquetas de los carriles
+      var lab = make('g', {}, lanes);
+      txt(lab, 80, TOPY + 28, 'LO QUE HAGO YO', { class: 'bb', "font-size": 13, 'letter-spacing': 1, fill: YO });
+      txt(lab, 80, TOPY + 66, 'Jefry', { class: 'xb', 'font-size': 39, fill: C.ink });
+      make('rect', { x: 80, y: TOPY + 84, width: 46, height: 4, rx: 2, fill: YO }, lab);
+      txt(lab, 80, BOTY + 30, 'LO QUE HACES TÚ', { class: 'bb', "font-size": 13, 'letter-spacing': 1, fill: TU });
+      txt(lab, 80, BOTY + 66, 'Tú', { class: 'xb', 'font-size': 39, fill: C.ink });
+      make('rect', { x: 80, y: BOTY + 84, width: 46, height: 4, rx: 2, fill: TU }, lab);
+
+      // eje del tiempo
+      make('line', { x1: 250, y1: AX, x2: 1540, y2: AX, stroke: C.line, 'stroke-width': 3, 'stroke-linecap': 'round' }, lanes);
+      var axLit = make('line', { x1: 250, y1: AX, x2: 250, y2: AX, stroke: YO, 'stroke-width': 3, 'stroke-linecap': 'round', filter: 'url(#glow)' }, lanes);
+      var mark = make('circle', { cx: 250, cy: AX, r: 7, fill: '#FFF3D6', filter: 'url(#glow)' }, lanes);
+
+      function card(par, x, y, color, titulo, lineas, carga) {
+        var cg = make('g', {}, par);
+        var box = make('rect', { x: x - CW / 2, y: y, width: CW, height: CH, rx: 16, fill: C.panel, stroke: color, 'stroke-width': 1.5, 'stroke-opacity': 0.35 }, cg);
+        txt(cg, x - CW / 2 + 22, y + 36, titulo, { class: 'xb', "font-size": 22, fill: C.ink });
+        lineas.forEach(function (l, i) { txt(cg, x - CW / 2 + 22, y + 62 + i * 21, l, { class: 'bd', "font-size": 16.5, fill: C.mute }); });
+        make('rect', { x: x - CW / 2 + 22, y: y + CH - 18, width: CW - 44, height: 5, rx: 2.5, fill: C.line }, cg);
+        var bar = make('rect', { x: x - CW / 2 + 22, y: y + CH - 18, width: 0, height: 5, rx: 2.5, fill: color }, cg);
+        return { g: cg, bar: bar, full: (CW - 44) * carga, box: box };
+      }
+
+      var cols = ETAPAS.map(function (e, i) {
+        var x = X[i], cg = make('g', {}, lanes);
+        var node = make('g', {}, cg);
+        var halo = make('circle', { cx: x, cy: AX, r: 24, fill: YO, opacity: 0 }, node);
+        var dot = make('circle', { cx: x, cy: AX, r: 22, fill: C.stage, stroke: C.line, 'stroke-width': 3 }, node);
+        var num = txt(node, x, AX + 8, String(i + 1), { class: 'xb', 'font-size': 31, fill: C.dim, 'text-anchor': 'middle' });
+        var when = txt(cg, x, AX - 38, e.cuando, { class: 'bb', 'font-size': 20, 'letter-spacing': 2.4, fill: YO, 'text-anchor': 'middle' });
+        var name = txt(cg, x, AX + 58, e.nombre, { class: 'xb', 'font-size': 31, fill: C.ink, 'text-anchor': 'middle' });
+        var a = card(cg, x, TOPY, YO, e.yo[0], e.yo.slice(1), e.cargaYo);
+        var b = card(cg, x, BOTY, TU, e.tu[0], e.tu.slice(1), e.cargaTu);
+        return { x: x, g: cg, halo: halo, dot: dot, num: num, when: when, name: name, a: a, b: b };
+      });
+
+      // formación continua
+      var form = make('g', {}, g);
+      txt(form, 80, 650, 'FORMACIÓN CONTINUA', { class: 'bb', "font-size": 13, 'letter-spacing': 1.5, fill: YO });
+      var fx = 290, chips = FORMACION.map(function (f) {
+        var cgp = make('g', {}, form), w = chip(cgp, fx, 626, f, YO, false); fx += w + 12; return cgp;
+      });
+      var resp = txt(form, 1540, 650, RESPALDO, { class: 'bd', "font-size": 17, fill: C.mute, 'text-anchor': 'end' });
+
+      // extras de Jefry
+      var ext = make('g', {}, g);
+      txt(ext, 80, 716, EXTRAS_TITULO, { class: 'bb', "font-size": 13, 'letter-spacing': 1.5, fill: YO });
+      txt(ext, 80, 738, 'Para toda mi comunidad', { class: 'bd', "font-size": 14, fill: C.mute });
+      var EW = 200, EG = 10;
+      var tiles = EXTRAS.map(function (e, i) {
+        var x = 290 + i * (EW + EG), tg = make('g', {}, ext);
+        var bx = make('rect', { x: x, y: 682, width: EW, height: 70, rx: 14, fill: C.panel, stroke: YO, 'stroke-width': 1.5, 'stroke-opacity': 0.5 }, tg);
+        var ic = make('g', { transform: 'translate(' + (x + 14) + ' 703) scale(1.15)', fill: 'none', stroke: YO, 'stroke-width': 1.7, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, tg);
+        ic.innerHTML = ICONOS[e.ic];
+        txt(tg, x + 50, 723, e.t, { class: 'bb', "font-size": 14, fill: C.ink });
+        return { g: tg, bx: bx };
+      });
+
+      // cierre: primer paso
+      var cta = make('g', {}, g);
+      make('rect', { x: 300, y: 226, width: 1000, height: 500, rx: 28, fill: '#1C1710', stroke: YO, 'stroke-width': 2, filter: 'url(#soft)' }, cta);
+      txt(cta, 360, 300, 'TU PRIMER PASO', { class: 'bb', 'font-size': 23, 'letter-spacing': 3, fill: YO });
+      txt(cta, 356, 372, 'Agendamos', { class: 'xb', 'font-size': 64, fill: C.ink, 'letter-spacing': -1 });
+      txt(cta, 356, 442, 'tu bienvenida', { class: 'xb', 'font-size': 64, fill: YO, 'letter-spacing': -1 });
+      txt(cta, 360, 494, 'Escríbeme y coordinamos tu inicio:', { class: 'bd', 'font-size': 29, fill: C.mute });
+      txt(cta, 360, 524, 'activación, grupo y tu primera reunión.', { class: 'bd', 'font-size': 29, fill: C.mute });
+      txt(cta, 360, 600, WHATSAPP.numero, { class: 'xb num', 'font-size': 44, fill: C.ink });
+      var wa = make('g', { class: 'btn', role: 'button', 'aria-label': 'Abrir WhatsApp' }, cta);
+      make('rect', { x: 360, y: 626, width: 236, height: 50, rx: 25, fill: '#25D366' }, wa);
+      txt(wa, 478, 658, 'Abrir WhatsApp', { class: 'bb', 'font-size': 25, fill: '#0B2615', 'text-anchor': 'middle' });
+      wa.addEventListener('click', function (e) { e.stopPropagation(); window.open(WHATSAPP.enlace, '_blank', 'noopener'); });
+      var cupos = txt(cta, 620, 658, CUPOS_TEXTO, { class: 'bb', 'font-size': 25, fill: YO });
+      var qg = make('g', {}, cta);
+      make('rect', { x: 960, y: 286, width: 280, height: 280, rx: 20, fill: '#FFFFFF' }, qg);
+      imgEl(qg, 'qrwa', 976, 302, 248, 248, { preserveAspectRatio: 'xMidYMid meet' });
+      txt(cta, 1100, 600, 'Escanea y escríbeme', { class: 'bb', 'font-size': 28, fill: C.ink, 'text-anchor': 'middle' });
+      var ping = make('rect', { x: 960, y: 286, width: 280, height: 280, rx: 20, fill: 'none', stroke: YO, 'stroke-width': 3, opacity: 0 }, cta);
+
+      S.at(function (t, w) {
+        var pAx = ramp(t, 0.3, 1.2);
+        var reach = 0;   // hasta dónde llegó la línea encendida
+        cols.forEach(function (c, i) {
+          var t0 = st[i + 1], p = ramp(t, t0, 0.6), pe = easeOut(p);
+          if (p > 0) reach = Math.max(reach, c.x);
+          c.halo.setAttribute('opacity', (p > 0 ? 0.18 + 0.1 * Math.sin(w * 3 + i) : 0).toFixed(3));
+          c.dot.setAttribute('stroke', p > 0 ? YO : C.line);
+          c.dot.setAttribute('fill', p > 0 ? YO : C.stage);
+          c.num.setAttribute('fill', p > 0 ? C.stage : C.dim);
+          show(c.when, 0.35 + 0.65 * p); show(c.name, 0.3 + 0.7 * p);
+          [c.a, c.b].forEach(function (cd, k) {
+            var q = ramp(t, t0 + 0.15 + k * 0.25, 0.5);
+            cd.g.setAttribute('opacity', (0.12 + 0.88 * q).toFixed(3));
+            cd.g.setAttribute('transform', 'translate(0 ' + ((k ? 1 : -1) * -18 * (1 - easeOut(q))).toFixed(1) + ')');
+            cd.bar.setAttribute('width', (cd.full * easeOut(ramp(t, t0 + 0.5 + k * 0.25, 0.7))).toFixed(1));
+            var cur = (i === 3 ? t >= t0 : t >= t0 && t < st[i + 2]) && t < st[5];
+            cd.box.setAttribute('stroke-opacity', cur ? (0.75 + 0.25 * Math.sin(w * 3)).toFixed(3) : '0.35');
+          });
+        });
+        var lx = 250 + (reach - 250) * 1;
+        var cx = Number(axLit.getAttribute('x2'));
+        cx += (Math.max(250, lx) - cx) * 0.12;
+        axLit.setAttribute('x2', (250 + (cx - 250) * pAx).toFixed(1));
+        mark.setAttribute('cx', (250 + (cx - 250) * pAx).toFixed(1));
+        mark.setAttribute('opacity', pAx.toFixed(3));
+        // formación
+        var pf = ramp(t, st[5], 0.5);
+        show(form, pf);
+        chips.forEach(function (cp, i) { var q = ramp(t, st[5] + 0.15 + i * 0.18, 0.4); cp.setAttribute('opacity', q.toFixed(3)); cp.setAttribute('transform', 'translate(0 ' + (10 * (1 - easeOut(q))).toFixed(1) + ')'); });
+        resp.setAttribute('opacity', ramp(t, st[5] + 0.9, 0.5).toFixed(3));
+        // extras
+        var pe2 = ramp(t, st[6], 0.4);
+        tiles.forEach(function (tl, i) {
+          var q = ramp(t, st[6] + 0.1 + i * 0.16, 0.45);
+          tl.g.setAttribute('opacity', q.toFixed(3));
+          tl.g.setAttribute('transform', 'translate(0 ' + (14 * (1 - easeOut(q))).toFixed(1) + ')');
+          tl.bx.setAttribute('stroke-opacity', (0.4 + 0.35 * Math.sin(w * 2 + i * 0.9) ** 2).toFixed(3));
+        });
+        // cierre
+        var pc = ramp(t, st[7], 0.6);
+        show(lanes, 1 - 0.93 * pc); show(form, pf * (1 - 0.93 * pc)); show(ext, pe2 * (1 - 0.93 * pc));
+        show(cta, pc);
+        cta.setAttribute('transform', 'translate(800 476) scale(' + (0.94 + 0.06 * easeBack(pc)).toFixed(3) + ') translate(-800 -476)');
+        var ph = (w % 2.2) / 2.2;
+        ping.setAttribute('opacity', (pc >= 1 ? 0.6 * (1 - ph) : 0).toFixed(3));
+        ping.setAttribute('transform', 'translate(1100 426) scale(' + (1 + 0.06 * ph).toFixed(3) + ') translate(-1100 -426)');
+        cupos.setAttribute('opacity', (0.7 + 0.3 * Math.sin(w * 2.4) ** 2).toFixed(3));
+      });
+
+      function loadImgs() { imgRefs.forEach(function (r) { var s = r[0].getAttribute('href') || (window.IMG_DATA && window.IMG_DATA[r[1]]); if (s) r[0].setAttribute('href', s); }); }
+      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', loadImgs); else setTimeout(loadImgs, 0);
+    }
+  });
+
+  /* ---------- título, navegación, leyendas ---------- */
+  var caption = txt(uiLayer, 80, 856, '', { class: 'bd', 'font-size': 31, fill: C.ink });
+  var note = txt(uiLayer, 80, 884, '', { class: 'bd', 'font-size': 21, fill: C.dim });
+  var navItems = [];
+  var NAVX = [1380];
+  scenes.forEach(function (sc, i) {
+    var it = make('g', { class: 'btn', role: 'button', 'aria-label': 'Ir a ' + sc.name }, uiLayer);
+    make('rect', { x: NAVX[i] - 8, y: 70, width: i === 0 ? 168 : i === 1 ? 118 : 96, height: 30, fill: 'transparent' }, it);
+    var label = txt(it, NAVX[i], 91, LAMINA_NUM + '  ' + sc.name, { class: 'bb', 'font-size': 25, 'letter-spacing': 1 });
+    it.addEventListener('click', function (e) { e.stopPropagation(); goScene(i, 0, false); });
+    navItems.push(label);
+  });
+  var stepDots = make('g', {}, uiLayer);
+
+  /* ---------- reproducción ---------- */
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var cur = 0, step = 0, t = 0, target = 0, last = null, capAt = 0;
+
+  function refreshUI() {
+    setTimeout(function () { window.__report && window.__report(); }, 0);
+    var sc = scenes[cur];
+    scenes.forEach(function (s, i) { s.g.setAttribute('display', i === cur ? 'inline' : 'none'); });
+    navItems.forEach(function (n, i) { n.setAttribute('fill', i === cur ? C.ink : C.dim); });
+    while (stepDots.firstChild) stepDots.removeChild(stepDots.firstChild);
+    for (var k = 0; k < sc.steps.length; k++) {
+      make('circle', { cx: NAVX[cur] + 4 + k * 13, cy: 114, r: 3.5, fill: k <= step ? C.gold : C.line }, stepDots);
+    }
+    caption.textContent = sc.captions[step] || '';
+    note.textContent = (sc.notes && sc.notes[step]) || '';
+    capAt = wall;
+  }
+
+  function goScene(i, s, instant) {
+    if (i < 0 || i >= scenes.length) return;
+    cur = i; step = s;
+    var sc = scenes[cur];
+    if (instant || reduce) { t = sc.stepEnd[s]; }
+    else { t = sc.steps[s]; }
+    target = sc.stepEnd[s];
+    refreshUI();
+  }
+  function next() {
+    var sc = scenes[cur];
+    if (step < sc.steps.length - 1) { step++; t = Math.max(t, sc.steps[step]); if (reduce) t = sc.stepEnd[step]; target = sc.stepEnd[step]; refreshUI(); }
+    else if (cur < scenes.length - 1) goScene(cur + 1, 0, false);
+  }
+  function prev() {
+    var sc = scenes[cur];
+    if (step > 0) { step--; t = sc.stepEnd[step]; target = t; refreshUI(); }
+    else if (cur > 0) { goScene(cur - 1, scenes[cur - 1].steps.length - 1, true); }
+  }
+
+  function loop(now) {
+    if (window.__paused) { last = null; requestAnimationFrame(loop); return; }
+    if (last === null) last = now;
+    var dt = Math.min(0.1, (now - last) / 1000); last = now;
+    wall += dt;
+    if (t < target) t = Math.min(target, t + dt);
+    var sc = scenes[cur];
+    sc.items.forEach(function (fn) { fn(t, wall, dt); });
+    var cp = clamp((wall - capAt) / 0.5);
+    caption.setAttribute('opacity', cp.toFixed(3));
+    caption.setAttribute('transform', 'translate(0 ' + (8 * (1 - easeOut(cp))).toFixed(1) + ')');
+    note.setAttribute('opacity', cp.toFixed(3));
+    requestAnimationFrame(loop);
+  }
+
+  
+  /* --- integración con la presentación principal (por mensajes) --- */
+  function __st() { return { id: window.__refId, atEnd: cur === scenes.length - 1 && step === scenes[cur].steps.length - 1, atStart: cur === 0 && step === 0 }; }
+  function __report() { try { parent.postMessage({ dxnState: __st() }, '*'); } catch (err) {} }
+  window.__report = __report;
+  window.addEventListener('message', function (e) {
+    var c = e.data && e.data.dxnCmd; if (!c) return;
+    if (c === 'next') next();
+    else if (c === 'prev') prev();
+    else if (c === 'reset') goScene(0, 0, false);
+    else if (c === 'toEnd') { var l = scenes.length - 1; goScene(l, scenes[l].steps.length - 1, true); }
+    else if (c === 'pause') window.__paused = true;
+    else if (c === 'play') window.__paused = false;
+    __report();
+  });
+  window.addEventListener('keydown', function (e) {
+    var k = e.key;
+    if (['ArrowRight','ArrowLeft',' ','PageDown','PageUp','Enter','f','F','n','N','o','O','Home','Escape'].indexOf(k) >= 0) {
+      e.stopImmediatePropagation(); e.preventDefault();
+      try { parent.postMessage({ dxnKey: k }, '*'); } catch (err) {}
+    }
+  }, true);
+  window.__api = { toEnd: function () { var l = scenes.length - 1; goScene(l, scenes[l].steps.length - 1, true); } };
+
+  var frame = document.getElementById('frame');
+  frame.addEventListener('click', function () {
+    if (__st().atEnd && window.parent !== window) { try { parent.postMessage({ dxnKey: 'ArrowRight' }, '*'); } catch (err) {} }
+    else next();
+  });
+  var sx0 = null, sy0 = null;
+  frame.addEventListener('touchstart', function (e) { sx0 = e.touches[0].clientX; sy0 = e.touches[0].clientY; }, { passive: true });
+  frame.addEventListener('touchend', function (e) {
+    if (sx0 === null) return;
+    var dx = e.changedTouches[0].clientX - sx0, dy = e.changedTouches[0].clientY - sy0; sx0 = null;
+    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+      e.preventDefault();
+      try { parent.postMessage({ dxnKey: dx < 0 ? 'PageDown' : 'PageUp' }, '*'); } catch (err) {}
+    }
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown' || e.key === 'Enter') { e.preventDefault(); next(); }
+    else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); prev(); }
+    else if (e.key === 'f' || e.key === 'F') {
+      try {
+        if (document.fullscreenElement) document.exitFullscreen();
+        else if (frame.requestFullscreen) frame.requestFullscreen().catch(function () {});
+      } catch (err) {}
+    }
+  });
+  window.addEventListener('hashchange', function () {
+    var h = location.hash.slice(1);
+    scenes.forEach(function (s, i) { if (s.key === h && i !== cur) goScene(i, 0, false); });
+  });
+
+  // Captura determinista para exportar a video: ?scene=0&t=5
+  window.__goto = function (i, s) { goScene(i, s, true); };
+  window.__draw = function (i, tt, ww) {
+    cur = i; refreshUI(); t = tt; target = tt;
+    scenes[i].items.forEach(function (fn) { fn(tt, ww === undefined ? tt : ww, 1); });
+  };
+
+  var startIdx = 0;
+  var hk = location.hash.slice(1);
+  scenes.forEach(function (s, i) { if (s.key === hk) startIdx = i; });
+  goScene(startIdx, 0, false);
+  requestAnimationFrame(loop);
+  frame.focus({ preventScroll: true });
+})();
+</script>
+<script>
+  /* Imágenes incrustadas (no editar a mano). */
+  window.IMG_DATA = {"qrwa": "data:image/png;base64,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"};
+</script>
+</body>
+</html>

@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "elementos": {
+    "portada.logo.imagen": {
+      "w": 398,
+      "h": 369,
+      "dx": -31,
+      "dy": -7
+    },
+    "portada.firma.texto-1": {
+      "html": "Presenta Jefry Smith Mendez Mata"
+    },
+    "portada.gancho": {
+      "w": 1611,
+      "h": 233,
+      "dx": 0,
+      "dy": 15,
+      "color": "#F4F2EE"
+    },
+    "quien.etiqueta": {
+      "html": "QUE ES DXN"
+    },
+    "ganoderma.titulo": {
+      "html": "ganoderma lucidum"
+    },
+    "ganoderma.etiqueta": {
+      "html": "el rey de las hiervas"
+    },
+    "ganoderma.tarjeta-joven.texto": {
+      "html": "Es la etapa de crecimiento: la raíz del hongo. DXN lo cosecha a los 18 días para aprovechar sus nutrientes."
+    },
+    "ganoderma.tarjeta-adulto.texto": {
+      "html": "Es el hongo maduro. Concentra triterpenos, que le dan su sabor amargo. Es la parte más estudiada. (desintoxica, limpia y cura)"
+    }
+  },
+  "nuevos": []
+}
